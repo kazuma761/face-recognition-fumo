@@ -84,7 +84,7 @@ export function CameraForm({ camera, onDone }: { camera?: Camera; onDone: (c: Ca
         <Field label="Name" htmlFor="cam-name"><Input id="cam-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Main gate" /></Field>
         <Field label="Location" htmlFor="cam-loc"><Input id="cam-loc" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Ground floor" /></Field>
         <div className="sm:col-span-2">
-          <Field label="Main RTSP URL" htmlFor="cam-main" hint={camera ? `Current: ${camera.main_url_masked}. Leave empty to keep it.` : "rtsp://user:password@host:554/…"}>
+          <Field label="Main RTSP URL" htmlFor="cam-main" hint={camera ? `Current: ${camera.main_url_masked}. Leave empty to keep it.` : "rtsp://host:554/… with the camera user and password before the host"}>
             <Input id="cam-main" value={mainUrl} onChange={(e) => setMainUrl(e.target.value)} autoComplete="off" spellCheck={false} />
           </Field>
         </div>
