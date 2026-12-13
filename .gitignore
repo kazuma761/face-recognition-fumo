@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv*/
+.venv*/
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Runtime data (personal data: never commit)
+data/
+bench/clips/
+bench/gt/*.csv
+models/
+*.onnx
+
+# Node
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
