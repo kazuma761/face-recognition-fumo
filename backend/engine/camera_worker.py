@@ -81,6 +81,10 @@ class CameraWorker:
 
         self.redis = redis.Redis.from_url(get_config().redis_url, decode_responses=True, socket_timeout=2)
         self.frames_processed = 0
+        self.frames_missed = 0
+        self._missed_n0 = 0
+        self._dropped_n0 = 0
+        self._dropped_pct = 0.0
         self.detect_ms = 0.0
         self._proc_t0, self._proc_n0, self.fps_proc = time.time(), 0, 0.0
         self._main_cache: tuple[int, np.ndarray] | None = None
@@ -126,7 +130,12 @@ class CameraWorker:
                 moving = self.motion.update(img, now)
                 if moving or self.tracker.tracks:
                     self._process(img, fr, now)
+                    if next_t - now > 1.0 / self.fps_active:
+                        next_t = now + 1.0 / self.fps_active   # motion just started: leave idle pacing now
                 self.frames_processed += 1
+                busy = time.time() - now
+                if busy > period:
+                    self.frames_missed += int(busy / period)   # processing took longer than the frame period
                 self._periodic(now)
         finally:
             self.sub.stop()
@@ -270,13 +279,18 @@ class CameraWorker:
         s = self.sub.stats()
         # frames we meant to process but could not (falling behind); frames skipped on purpose
         # (processing rate below the camera rate, idle keyframes-only) do not count
-        target = self.fps_active if (self.motion.active(now) or self.tracker.tracks) else self.fps_idle
-        expected = min(s["fps_in"], target)
-        dropped = max(0.0, 100.0 * (1 - self.fps_proc / expected)) if expected > 0.5 else 0.0
+        # only frames that were due while the worker was still busy count; frames skipped on purpose
+        # (processing rate below the camera rate, keyframes-only while idle) do not
+        dm = self.frames_missed - self._missed_n0
+        dp = self.frames_processed - self._dropped_n0
+        if dt >= 2:
+            self._missed_n0, self._dropped_n0 = self.frames_missed, self.frames_processed
+            self._dropped_pct = 100.0 * dm / (dm + dp) if dm + dp else 0.0
+        dropped = self._dropped_pct
         st = {"state": s["state"], "fps_in": s["fps_in"], "fps_proc": round(self.fps_proc, 2),
               "frame_age_s": s["frame_age_s"], "reconnects": s["reconnects"], "dropped_pct": round(dropped, 1),
               "decode_errors": s["decode_errors"], "width": s["width"], "height": s["height"], "codec": s["codec"],
-              "motion": self.motion.active(now), "motion_pct": round(self.motion.last_pct, 3),
+              "motion": self.motion.active(now), "decode": "keyframes" if s.get("keyframes_only") else "all", "motion_pct": round(self.motion.last_pct, 3),
               "tracks": len(self.tracker.tracks), "detect_ms": round(self.detect_ms, 1), "error": s["error"]}
         if self.main:
             m = self.main.stats()

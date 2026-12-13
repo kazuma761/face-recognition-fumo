@@ -64,7 +64,7 @@ async def live(ws: WebSocket):
     try:
         # Send the current engine status straight away.
         st = await asyncio.to_thread(bus.engine_status)
-        await ws.send_text(json.dumps({"channel": "status", "data": st}))
+        await ws.send_text(json.dumps({"channel": "status", "data": st or {"online": False}}))
         while True:
             raw = await ws.receive_text()
             try:

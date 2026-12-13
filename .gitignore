@@ -37,3 +37,4 @@ auto.crt
 auto.key
 *.key
 *.crt
+*.tsbuildinfo

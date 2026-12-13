@@ -34,8 +34,12 @@ def _cluster_rows(db: Session, cluster_id: int, status: str = "new") -> list[Unk
         UnknownFace.status == status).order_by(UnknownFace.quality.desc())).scalars().all()
 
 
+SUGGEST_MIN = 0.30   # below this, ArcFace cosine similarity means "a different person": no hint
+
+
 def suggestions(db: Session, emb, model: str, k: int = 3) -> list[dict]:
-    return enrollment.nearest_other(db, np.asarray(emb, np.float32), model, None, limit=k)
+    near = enrollment.nearest_other(db, np.asarray(emb, np.float32), model, None, limit=k)
+    return [s for s in near if s["score"] >= SUGGEST_MIN]
 
 
 @router.get("")
