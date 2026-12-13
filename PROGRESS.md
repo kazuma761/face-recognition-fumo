@@ -85,3 +85,4 @@ Keep this file current: an automatic resume reads it to know where to continue.
 - insightface 0.7.3 has no Windows wheel; facecore uses a vendored copy of SCRFD/ArcFace pre/post-processing there
   (same ONNX files). On Linux requirements install insightface and facecore uses its classes with `session=`.
 - cuDNN must be pinned to nvidia-cudnn-cu12==9.10.2.21 (9.29 fails with CUDNN_BACKEND_API_FAILED on the 1650).
+- GPU ramp on the GTX 1650 (bench/results/ramp_gpu.json): from N=2 the newest camera never reported 'live', and from N=6 drops reached 19-40%; knee recorded as 2. Not yet diagnosed: check the decoder for the last camera and the new per-camera drop accounting (engine/gpu_infer.py). Time to first ID itself was 0.14-0.23 s p95.

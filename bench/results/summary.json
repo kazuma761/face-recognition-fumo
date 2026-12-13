@@ -757,5 +757,158 @@
    }
   ],
   "file": "bench/results/ramp_gpu.json"
+ },
+ "cpu_staggered_beyond8": {
+  "profile": "cpu",
+  "scenario": "staggered",
+  "sim_cores": null,
+  "minutes_per_step": 3.0,
+  "warmup_s": 40.0,
+  "measured_at": "2026-12-13T22:06:39+00:00",
+  "machine": {
+   "host_os": "Windows-11-10.0.26200-SP0",
+   "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+   "physical_cores": 6,
+   "logical_cpus": 12,
+   "ram_gb": 15.3,
+   "engine_cores": "all",
+   "gpu": "NVIDIA GeForce GTX 1650, 4096 MiB, 596.49"
+  },
+  "knee": 12,
+  "knee_reason": "a camera dropped 8.16% of frames",
+  "targets": {
+   "queue_drain_s (5 cameras; longest backlog >= 2 crops)": {
+    "target": 15.0,
+    "measured": null,
+    "status": "not_measured"
+   },
+   "ttfi_p95_staggered_s (5 cameras)": {
+    "target": 2.0,
+    "measured": null,
+    "status": "not_measured"
+   },
+   "engine_cpu_cores_avg (5 cameras)": {
+    "target": 3.0,
+    "measured": null,
+    "status": "not_measured"
+   },
+   "pass_recall_sim (5 cameras; simulated clip, not ground truth)": {
+    "target": 0.95,
+    "measured": null,
+    "status": "not_measured"
+   },
+   "false_accepts_sim (5 cameras)": {
+    "target": 0,
+    "measured": null,
+    "status": "not_measured"
+   }
+  },
+  "note": "short ramp: fewer minutes per step than the 10 the build prompt asks for",
+  "steps": [
+   {
+    "n": 10,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.512,
+     "p95": 0.687,
+     "max": 0.871,
+     "n": 114
+    },
+    "unknown_decision_s": {
+     "p50": 1.332,
+     "p95": 1.753,
+     "n": 116
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 3.79,
+     "p95": 5.812
+    },
+    "queue": {
+     "max": 4,
+     "end": 0,
+     "longest_backlog_s": 2.0
+    },
+    "worst_dropped_pct": 0.23,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 2725,
+     "end": 2714,
+     "max": 2731
+    }
+   },
+   {
+    "n": 12,
+    "ok": false,
+    "breaks": [
+     "a camera dropped 8.16% of frames"
+    ],
+    "ttfi_s": {
+     "p50": 0.713,
+     "p95": 1.167,
+     "max": 1.3,
+     "n": 138
+    },
+    "unknown_decision_s": {
+     "p50": 1.927,
+     "p95": 3.083,
+     "n": 138
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 7.03,
+     "p95": 10.446
+    },
+    "queue": {
+     "max": 15,
+     "end": 0,
+     "longest_backlog_s": 6.1
+    },
+    "worst_dropped_pct": 8.16,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 3191,
+     "end": 3188,
+     "max": 3223
+    }
+   },
+   {
+    "n": 16,
+    "ok": false,
+    "breaks": [
+     "a camera dropped 26.74% of frames"
+    ],
+    "ttfi_s": {
+     "p50": 1.249,
+     "p95": 1.719,
+     "max": 1.849,
+     "n": 184
+    },
+    "unknown_decision_s": {
+     "p50": 3.256,
+     "p95": 6.93,
+     "n": 184
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 9.98,
+     "p95": 10.868
+    },
+    "queue": {
+     "max": 13,
+     "end": 4,
+     "longest_backlog_s": 30.6
+    },
+    "worst_dropped_pct": 26.74,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 4101,
+     "end": 4116,
+     "max": 4140
+    }
+   }
+  ],
+  "file": "bench/results/ramp_cpu_beyond8.json"
  }
 }
