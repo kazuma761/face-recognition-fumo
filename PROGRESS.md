@@ -39,12 +39,15 @@ Keep this file current: an automatic resume reads it to know where to continue.
    bench/gt), full 10-minute ramps for both profiles, G14 (hash recorded on the server), 24 h RAM run.
 
 ## Coordination (read this if you are the automatic resume run)
-- An earlier session may still be running on this laptop with the dev stack up: Postgres 127.0.0.1:5433,
-  Redis 6379, API 8091, MediaMTX 8554/8889/9997, Vite 5173, from the session's own folder. If those ports answer,
-  reuse them; do not start second copies, and do not stop processes you did not start.
-- Only one engine can run (G10). If `bench/results/ramp_*_run.log` was written in the last 30 minutes, a load
-  ramp is running: do not start an engine or another ramp until it ends (its last line is LOADTEST_DONE).
-- Always `git pull --rebase` before pushing; the other session pushes to main too.
+- The earlier session may still be working. Check `git log -1 --format=%cI origin/main` after pulling: if the
+  last commit is less than 20 minutes old, that session is active and owns everything under "Next". Do not
+  edit REPORT.md, GATES.md or PROGRESS.md and do not start an engine or a ramp: check again every 10 minutes,
+  for up to an hour, and carry on only once main has been quiet for 20 minutes.
+- Its dev stack may be running: Postgres 127.0.0.1:5433, Redis 6379, API 8091, MediaMTX 8554/8889/9997,
+  Vite 5173. If those ports answer, reuse them; never start second copies or stop processes you did not start.
+- Only one engine can run (G10). A load ramp is running while `bench/results/ramp_*_run.log` grows; its last
+  line is LOADTEST_DONE.
+- Always `git pull --rebase` before pushing.
 
 ## Dev setup on this Windows laptop (no Docker)
 - Paths: the session folder is very long, so Windows hits MAX_PATH loading DLLs. The venvs live at
