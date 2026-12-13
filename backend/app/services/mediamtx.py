@@ -10,6 +10,7 @@ import logging
 import httpx
 
 from ..config import get_config
+from ..security import with_credentials
 
 log = logging.getLogger("app.mediamtx")
 
@@ -92,10 +93,8 @@ def remove_camera(camera_id: int) -> None:
 def relay_url(camera_id: int, sub: bool = False) -> str:
     """RTSP URL of the relayed stream, with the engine's credentials (from .env)."""
     cfg = get_config()
-    base = cfg.mediamtx_rtsp.rstrip("/")
-    scheme, rest = base.split("://", 1)
     name = sub_path(camera_id) if sub else main_path(camera_id)
-    return f"{scheme}://engine:{cfg.engine_media_token}@{rest}/{name}"
+    return with_credentials(f"{cfg.mediamtx_rtsp.rstrip('/')}/{name}", "engine", cfg.engine_media_token)
 
 
 def healthy() -> bool:

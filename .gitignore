@@ -31,3 +31,9 @@ frontend/playwright-report/
 Thumbs.db
 .idea/
 .vscode/
+
+# MediaMTX auto-generated certificates
+auto.crt
+auto.key
+*.key
+*.crt

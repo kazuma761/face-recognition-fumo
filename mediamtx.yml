@@ -29,9 +29,13 @@ webrtcLocalUDPAddress: :8189
 hls: no
 rtmp: no
 srt: no
+moq: no
 
 pathDefaults:
   sourceOnDemand: no
   rtspTransport: tcp
 
-paths: {}
+paths:
+  # Simulated cameras for load tests (bench/sim_cameras.*). Publishing needs the engine token.
+  "~^sim[0-9]+(_sub)?$":
+    source: publisher

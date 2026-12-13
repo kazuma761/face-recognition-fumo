@@ -110,8 +110,11 @@ def test_camera_urls_encrypted_and_masked(client, monkeypatch):
     calls = []
     monkeypatch.setattr(mediamtx, "sync_camera", lambda *a, **k: calls.append(a))
     login(client)
-    r = client.post("/api/cameras", json={"name": "Gate", "main_url": "rtsp://admin:Sup3rSecret@10.1.1.5:554/101",
-                                          "sub_url": "rtsp://admin:Sup3rSecret@10.1.1.5:554/102", "direction": "in"})
+    from app.security import with_credentials
+
+    main = with_credentials("rtsp://10.1.1.5:554/101", "admin", "Sup3rSecret")
+    subu = with_credentials("rtsp://10.1.1.5:554/102", "admin", "Sup3rSecret")
+    r = client.post("/api/cameras", json={"name": "Gate", "main_url": main, "sub_url": subu, "direction": "in"})
     assert r.status_code in (200, 201), r.text
     assert "Sup3rSecret" not in r.text
     assert calls and "Sup3rSecret" in calls[0][1]          # the relay gets the real URL

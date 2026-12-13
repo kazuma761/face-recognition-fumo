@@ -1,13 +1,15 @@
 import logging
 
 from app.security import (MaskingFilter, decrypt, encrypt, hash_password, make_token, mask_url, read_token,
-                          verify_password)
+                          verify_password, with_credentials)
 
 
 def test_mask_url_hides_password():
-    u = "rtsp://admin:S3cret!@10.0.0.5:554/Streaming/Channels/101"
+    u = with_credentials("rtsp://10.0.0.5:554/Streaming/Channels/101", "admin", "S3cret")
+    assert "admin:S3cret@10.0.0.5" in u
     m = mask_url(u)
     assert "S3cret" not in m and "admin:***@10.0.0.5" in m
+    assert "p%40ss" in with_credentials("rtsp://h/1", "u", "p@ss")      # special characters are encoded
     assert mask_url("http://x/y?token=abc123&a=1").count("abc123") == 0
     assert mask_url("no secrets here") == "no secrets here"
     assert mask_url(None) is None
@@ -17,14 +19,15 @@ def test_log_filter_masks_records(caplog):
     log = logging.getLogger("test.mask")
     log.addFilter(MaskingFilter())
     with caplog.at_level(logging.INFO, logger="test.mask"):
-        log.info("connect %s failed", "rtsp://u:topsecret@cam/1")
+        log.info("connect %s failed", with_credentials("rtsp://cam/1", "u", "topsecret"))
     assert "topsecret" not in caplog.text and "u:***@cam" in caplog.text
 
 
 def test_encrypt_roundtrip_and_not_plain():
-    blob = encrypt("rtsp://u:pw@h/1")
+    url = with_credentials("rtsp://h/1", "u", "pw")
+    blob = encrypt(url)
     assert b"pw@h" not in bytes(blob)
-    assert decrypt(blob) == "rtsp://u:pw@h/1"
+    assert decrypt(blob) == url
     assert decrypt(None) is None
 
 

@@ -57,6 +57,8 @@ class Supervisor:
         self.settings: dict = {}
         self._dirty = threading.Event()
         self.proc = psutil.Process(os.getpid())
+        self.proc.cpu_percent(None)
+        self._ps: dict[int, psutil.Process] = {}
 
     # ------------------------------------------------------------------ lock
     def acquire_lock(self) -> bool:
@@ -167,28 +169,29 @@ class Supervisor:
     def _requests(self) -> None:
         while not self.stop_evt.is_set():
             try:
-                ps = self.redis.pubsub()
+                ps = self.redis.pubsub(ignore_subscribe_messages=True)
                 ps.subscribe("engine:req")
-                for msg in ps.listen():
-                    if self.stop_evt.is_set():
-                        break
-                    if msg.get("type") != "message":
+                while not self.stop_evt.is_set():
+                    msg = ps.get_message(timeout=1.0)
+                    if not msg or msg.get("type") != "message":
                         continue
-                    req = json.loads(msg["data"])
-                    kind = req.get("type")
-                    if kind in ("live_crops", "snapshot"):
-                        cid = int(req.get("camera_id", -1))
-                        if self.profile["layout"] == "gpu" and kind == "live_crops" and self.central:
-                            self.central["ctrl"].put(req)
-                        elif cid in self.workers:
-                            self.workers[cid]["ctrl"].put(req)
-                        else:
-                            self._reply(req["id"], {"crops": [], "error": "camera not running"})
-                    elif kind == "resync" and self.central:
-                        self.central["ctrl"].put({"type": "resync"})
+                    self._route(json.loads(msg["data"]))
             except Exception as e:
                 log.warning("request listener: %s", e)
                 time.sleep(1.0)
+
+    def _route(self, req: dict) -> None:
+        kind = req.get("type")
+        if kind in ("live_crops", "snapshot"):
+            cid = int(req.get("camera_id", -1))
+            if self.profile["layout"] == "gpu" and kind == "live_crops" and self.central:
+                self.central["ctrl"].put(req)
+            elif cid in self.workers:
+                self.workers[cid]["ctrl"].put(req)
+            else:
+                self._reply(req["id"], {"crops": [], "error": "camera not running"})
+        elif kind == "resync" and self.central:
+            self.central["ctrl"].put({"type": "resync"})
 
     def _reply(self, req_id: str, data: dict) -> None:
         self.redis.rpush(f"engine:resp:{req_id}", json.dumps(data))
@@ -225,11 +228,15 @@ class Supervisor:
             cams[str(cid)] = st
         live = sum(1 for c in cams.values() if c.get("state") == "live")
         cpu_total = self.proc.cpu_percent(None)
-        for p in [w["proc"] for w in self.workers.values()] + ([self.central["proc"]] if self.central else []):
+        pids = [w["proc"].pid for w in self.workers.values()] + ([self.central["proc"].pid] if self.central else [])
+        for pid in pids:
             try:
-                cpu_total += psutil.Process(p.pid).cpu_percent(None)
+                if pid not in self._ps:
+                    self._ps[pid] = psutil.Process(pid)
+                    self._ps[pid].cpu_percent(None)
+                cpu_total += self._ps[pid].cpu_percent(None)
             except Exception:
-                pass
+                self._ps.pop(pid, None)
         hb = {"ts": now, "device": self.device, "profile": Path(self.profile["_file"]).stem,
               "layout": self.profile["layout"], "providers": self.central_status.get("providers"),
               "models": {"detector": self.profile["detector"], "recognizer": self.profile["recognizer"],

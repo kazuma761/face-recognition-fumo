@@ -128,6 +128,9 @@ def run_decoder(cam: dict, profile: dict, settings: dict, frame_q, status_q, ctr
                 s = reader.stats()
                 st = {k: s[k] for k in ("state", "fps_in", "frame_age_s", "reconnects", "dropped_pct", "decode_errors",
                                         "width", "height", "codec", "error")}
+                target = fps_active if motion.active(now) else fps_idle
+                expected = min(s["fps_in"], target)
+                st["dropped_pct"] = round(max(0.0, 100.0 * (1 - fps_proc / expected)), 1) if expected > 0.5 else 0.0
                 st.update({"fps_proc": round(fps_proc, 2), "motion": motion.active(now),
                            "motion_pct": round(motion.last_pct, 3)})
                 try:
@@ -139,7 +142,8 @@ def run_decoder(cam: dict, profile: dict, settings: dict, frame_q, status_q, ctr
             if now < next_t or not reader.has_new():
                 time.sleep(0.003)
                 continue
-            next_t = now + 1.0 / fps
+            period = 1.0 / fps
+            next_t = next_t + period if now - next_t < period else now + period
             fr = reader.latest()
             img = fr.bgr(max_width=max_w)
             last_img = img

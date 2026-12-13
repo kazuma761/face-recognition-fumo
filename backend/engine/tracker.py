@@ -1,5 +1,10 @@
 """IoU tracker with Hungarian matching: match at IoU >= 0.3, confirm after 2 hits, end after
-1.5 s unseen. Each track keeps its best N aligned crops (by quality)."""
+1.5 s unseen. Each track keeps its best N aligned crops (by quality).
+
+At 5 fps a person walking across the frame can move most of a face width between frames, so the
+track box is first moved by its (smoothed) velocity, and when IoU is still below the threshold a
+detection whose centre is within 0.7 face-widths of the prediction (similar size) still matches.
+Without this one pass splits into two tracks and gives two events."""
 from __future__ import annotations
 
 import heapq
@@ -55,6 +60,22 @@ class Track:
     state: str = "pending"                               # pending | known | unknown
     label: str = ""
     score: float | None = None
+    vel: np.ndarray = field(default_factory=lambda: np.zeros(2, np.float32))   # px/s of the centre
+
+    def predict(self, now: float) -> np.ndarray:
+        dt = min(max(now - self.last_seen, 0.0), 1.0)
+        d = self.vel * dt
+        return self.box + np.array([d[0], d[1], d[0], d[1]], np.float32)
+
+    def move_to(self, box: np.ndarray, now: float) -> None:
+        dt = now - self.last_seen
+        if dt > 1e-3:
+            c_old = (self.box[:2] + self.box[2:]) / 2
+            c_new = (box[:2] + box[2:]) / 2
+            v = (c_new - c_old) / dt
+            self.vel = (0.5 * self.vel + 0.5 * v).astype(np.float32) if self.hits > 1 else v.astype(np.float32)
+        self.box = box.astype(np.float32)
+        self.last_seen = now
 
     def add_crop(self, item: CropItem, keep: int) -> bool:
         """Keep the best ``keep`` crops; returns True if the crop was kept."""
@@ -72,9 +93,10 @@ class Track:
 
 class IoUTracker:
     def __init__(self, camera_id: int | str, iou_thresh: float = 0.3, confirm_hits: int = 2,
-                 max_age_s: float = 1.5, keep_crops: int = 8):
+                 max_age_s: float = 1.5, keep_crops: int = 8, max_centre_dist: float = 0.7):
         self.camera_id = camera_id
         self.iou_thresh = iou_thresh
+        self.max_centre_dist = max_centre_dist
         self.confirm_hits = confirm_hits
         self.max_age_s = max_age_s
         self.keep_crops = keep_crops
@@ -94,13 +116,12 @@ class IoUTracker:
         assigned: list[tuple[int, Track]] = []
         unmatched = set(range(len(boxes)))
         if live and len(boxes):
-            ious = iou_matrix(np.stack([t.box for t in live]), boxes)
-            rows, cols = linear_sum_assignment(-ious)
+            sim = self.similarity(np.stack([t.predict(now) for t in live]), boxes)
+            rows, cols = linear_sum_assignment(-sim)
             for r, c in zip(rows, cols):
-                if ious[r, c] >= self.iou_thresh:
+                if sim[r, c] > 0:
                     t = live[r]
-                    t.box = boxes[c].astype(np.float32)
-                    t.last_seen = now
+                    t.move_to(boxes[c], now)
                     t.hits += 1
                     t.det_score = float(scores[c])
                     if t.hits >= self.confirm_hits:
@@ -116,6 +137,21 @@ class IoUTracker:
             assigned.append((c, t))
         ended = self.expire(now)
         return assigned, ended
+
+    def similarity(self, pred: np.ndarray, boxes: np.ndarray) -> np.ndarray:
+        """IoU where it passes the threshold; otherwise a small score for a close centre and a
+        similar size (so IoU matches always win); 0 = no match."""
+        ious = iou_matrix(pred, boxes)
+        pc = (pred[:, None, :2] + pred[:, None, 2:]) / 2
+        bc = (boxes[None, :, :2] + boxes[None, :, 2:]) / 2
+        size = np.maximum(pred[:, 2] - pred[:, 0], pred[:, 3] - pred[:, 1])[:, None]
+        dist = np.linalg.norm(pc - bc, axis=2) / np.maximum(size, 1.0)
+        area_p = ((pred[:, 2] - pred[:, 0]) * (pred[:, 3] - pred[:, 1]))[:, None]
+        area_b = ((boxes[:, 2] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 1]))[None, :]
+        ratio = area_b / np.maximum(area_p, 1.0)
+        near = (dist < self.max_centre_dist) & (ratio > 0.5) & (ratio < 2.0)
+        fallback = np.where(near, 0.01 + 0.2 * (1 - dist / self.max_centre_dist), 0.0)
+        return np.where(ious >= self.iou_thresh, ious, fallback).astype(np.float32)
 
     def expire(self, now: float) -> list[Track]:
         ended = [t for t in self.tracks.values() if now - t.last_seen > self.max_age_s]

@@ -118,7 +118,8 @@ class CameraWorker:
                     self._periodic(now)
                     time.sleep(0.005)
                     continue
-                next_t = now + 1.0 / fps
+                period = 1.0 / fps
+                next_t = next_t + period if now - next_t < period else now + period   # no drift
                 fr = self.sub.latest()
                 img = fr.bgr()
                 self.last_img = img
@@ -267,8 +268,13 @@ class CameraWorker:
             self.fps_proc = (self.frames_processed - self._proc_n0) / dt
             self._proc_t0, self._proc_n0 = now, self.frames_processed
         s = self.sub.stats()
+        # frames we meant to process but could not (falling behind); frames skipped on purpose
+        # (processing rate below the camera rate, idle keyframes-only) do not count
+        target = self.fps_active if (self.motion.active(now) or self.tracker.tracks) else self.fps_idle
+        expected = min(s["fps_in"], target)
+        dropped = max(0.0, 100.0 * (1 - self.fps_proc / expected)) if expected > 0.5 else 0.0
         st = {"state": s["state"], "fps_in": s["fps_in"], "fps_proc": round(self.fps_proc, 2),
-              "frame_age_s": s["frame_age_s"], "reconnects": s["reconnects"], "dropped_pct": s["dropped_pct"],
+              "frame_age_s": s["frame_age_s"], "reconnects": s["reconnects"], "dropped_pct": round(dropped, 1),
               "decode_errors": s["decode_errors"], "width": s["width"], "height": s["height"], "codec": s["codec"],
               "motion": self.motion.active(now), "motion_pct": round(self.motion.last_pct, 3),
               "tracks": len(self.tracker.tracks), "detect_ms": round(self.detect_ms, 1), "error": s["error"]}

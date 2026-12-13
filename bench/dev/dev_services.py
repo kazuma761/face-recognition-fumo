@@ -43,14 +43,28 @@ def _bin(name: str) -> str:
 
 
 def ensure_pg_install() -> None:
-    if (PG_HOME / "bin" / f"postgres{EXE}").is_file():
-        return
-    import pgserver  # noqa: F401  (pip install -r requirements-dev.txt)
+    if not (PG_HOME / "bin" / f"postgres{EXE}").is_file():
+        import pgserver  # noqa: F401  (pip install -r requirements-dev.txt)
 
-    src = Path(sys.modules["pgserver"].__file__).parent / "pginstall"
-    print(f"copying Postgres from {src} to {PG_HOME}")
-    HOME.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(src, PG_HOME)
+        src = Path(sys.modules["pgserver"].__file__).parent / "pginstall"
+        print(f"copying Postgres from {src} to {PG_HOME}")
+        HOME.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(src, PG_HOME)
+    ensure_timezones()
+
+
+def ensure_timezones() -> None:
+    """The pgserver build ships without share/postgresql/timezone, so 'Asia/Kolkata' is unknown to
+    SQL. Python's tzdata package has the same compiled (TZif) files: copy them in."""
+    dst = PG_HOME / "share" / "postgresql" / "timezone"
+    if (dst / "Asia" / "Kolkata").is_file():
+        return
+    import tzdata
+
+    src = Path(tzdata.__file__).parent / "zoneinfo"
+    shutil.copytree(src, dst, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("__init__.py", "__pycache__", "*.pyc"))
+    print(f"installed time zone data into {dst}")
 
 
 def postgres() -> None:

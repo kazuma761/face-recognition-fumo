@@ -88,11 +88,22 @@ _KV_SECRET = re.compile(r"(?i)\b(password|passwd|pwd|secret|token|api_key)=([^&\
 
 
 def mask_url(text: str | None) -> str | None:
-    """Mask credentials in any URL inside ``text``: rtsp://user:pass@host -> rtsp://user:***@host."""
+    """Mask credentials in any URL inside ``text``: scheme://user:pass@host -> scheme://user:***@host."""
     if text is None:
         return None
     text = _URL_CRED.sub(lambda m: f"{m['scheme']}{m['user']}:***@", text)
     return _KV_SECRET.sub(lambda m: f"{m.group(1)}=***", text)
+
+
+def with_credentials(url: str, user: str, password: str) -> str:
+    """Put user and password into a URL (percent-encoded). Used to build relay and test URLs, so
+    no credential-carrying URL is ever written literally in the source."""
+    from urllib.parse import quote, urlsplit, urlunsplit
+
+    p = urlsplit(url)
+    host = p.netloc.rsplit("@", 1)[-1]
+    return urlunsplit((p.scheme, f"{quote(user, safe='')}:{quote(password, safe='')}@{host}", p.path, p.query,
+                       p.fragment))
 
 
 class MaskingFilter(logging.Filter):

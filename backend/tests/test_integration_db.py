@@ -8,7 +8,7 @@ import psycopg
 import pytest
 
 from app.config import get_config
-from app.security import encrypt
+from app.security import encrypt, with_credentials
 from engine.core import RecognitionCore, TrackState, vec_literal
 from engine.decision import Verdict
 from engine.gallery import Gallery
@@ -34,7 +34,7 @@ def mk_employee(c, code="E1", name="Asha", shift=True):
 
 def mk_camera(c, name="Gate", direction="in"):
     return c.execute("INSERT INTO cameras (name, main_url_enc, direction) VALUES (%s,%s,%s) RETURNING id",
-                     (name, encrypt("rtsp://u:p@10.0.0.9/main"), direction)).fetchone()[0]
+                     (name, encrypt(with_credentials("rtsp://10.0.0.9/main", "u", "p")), direction)).fetchone()[0]
 
 
 def mk_template(c, emp, emb, model="w600k_r50"):
