@@ -17,7 +17,7 @@ import numpy as np
 from app.security import mask_url
 
 log = logging.getLogger("engine.ingest")
-BACKOFF = (1, 2, 5, 10)
+BACKOFF = (1, 2, 5, 10)   # seconds, as the build prompt specifies
 OPTIONS = {"rtsp_transport": "tcp", "timeout": "5000000", "fflags": "nobuffer", "flags": "low_delay"}
 
 

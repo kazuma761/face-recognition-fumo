@@ -106,6 +106,7 @@ def run_decoder(cam: dict, profile: dict, settings: dict, frame_q, status_q, ctr
     reader.start()
     seq, next_t, last_status, sent = 0, 0.0, 0.0, 0
     t0, n0, fps_proc = time.time(), 0, 0.0
+    ticks, missed, ticks0, missed0 = 0, 0, 0, 0   # frames due / due but missed while busy
     last_img = None
     try:
         while not stop_evt.is_set():
@@ -130,9 +131,10 @@ def run_decoder(cam: dict, profile: dict, settings: dict, frame_q, status_q, ctr
                 s = reader.stats()
                 st = {k: s[k] for k in ("state", "fps_in", "frame_age_s", "reconnects", "dropped_pct", "decode_errors",
                                         "width", "height", "codec", "error")}
-                target = fps_active if motion.active(now) else fps_idle
-                expected = min(s["fps_in"], target)
-                st["dropped_pct"] = round(max(0.0, 100.0 * (1 - fps_proc / expected)), 1) if expected > 0.5 else 0.0
+                due, lost = ticks - ticks0, missed - missed0
+                ticks0, missed0 = ticks, missed
+                # frames skipped because nothing moved are by design; only frames we were too busy for count
+                st["dropped_pct"] = round(100.0 * lost / (due + lost), 1) if due + lost else 0.0
                 st.update({"fps_proc": round(fps_proc, 2), "motion": motion.active(now),
                            "motion_pct": round(motion.last_pct, 3)})
                 try:
@@ -146,6 +148,7 @@ def run_decoder(cam: dict, profile: dict, settings: dict, frame_q, status_q, ctr
                 continue
             period = 1.0 / fps
             next_t = next_t + period if now - next_t < period else now + period
+            ticks += 1
             fr = reader.latest()
             img = fr.bgr(max_width=max_w)
             last_img = img
@@ -161,7 +164,10 @@ def run_decoder(cam: dict, profile: dict, settings: dict, frame_q, status_q, ctr
             try:
                 frame_q.put_nowait(("frame", cid, slot, h, w, fr.ts, seq))
             except queue.Full:
-                pass
+                missed += 1
+            busy = time.time() - now
+            if busy > period:
+                missed += int(busy / period)
     finally:
         reader.stop()
         ring.close()
@@ -204,6 +210,9 @@ class GpuPipeline:
         self.embed_batch_sum = 0
         self.frames = 0
         self.dropped = 0
+        self.cam_got: dict[int, int] = {}       # frames announced per camera
+        self.cam_skip: dict[int, int] = {}      # replaced by a newer frame before the GPU got to them
+        self._cam_last: dict[int, tuple[int, int]] = {}
         self.recent_ended: list = []
 
     def tracker(self, cid: int) -> IoUTracker:
@@ -228,9 +237,12 @@ class GpuPipeline:
             except queue.Empty:
                 return
             if msg[0] == "frame":
-                if msg[1] in self.pending:
+                cid = msg[1]
+                self.cam_got[cid] = self.cam_got.get(cid, 0) + 1
+                if cid in self.pending:
                     self.dropped += 1
-                self.pending[msg[1]] = msg
+                    self.cam_skip[cid] = self.cam_skip.get(cid, 0) + 1
+                self.pending[cid] = msg
 
     def embed_loop(self) -> None:
         n = int(self.profile.get("batch", 32))
@@ -388,6 +400,14 @@ class GpuPipeline:
 
     def _status(self) -> None:
         st = self.core.status()
+        cams = {}
+        for cid, got in self.cam_got.items():
+            g0, k0 = self._cam_last.get(cid, (0, 0))
+            skip = self.cam_skip.get(cid, 0)
+            dg, dk = got - g0, skip - k0
+            self._cam_last[cid] = (got, skip)
+            cams[cid] = {"dropped_pct": round(100.0 * dk / dg, 1) if dg else 0.0, "frames": got}
+        st["cameras"] = cams
         st.update({"providers": self.cfg.active_providers, "model": self.profile["recognizer"],
                    "detector": self.profile["detector"], "detect_ms": round(self.detect_ms, 1),
                    "frames": self.frames, "frames_dropped": self.dropped,

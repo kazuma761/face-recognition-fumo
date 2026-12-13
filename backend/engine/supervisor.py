@@ -224,6 +224,9 @@ class Supervisor:
             if now - st.get("ts", now) > 10:
                 st["state"] = "error"
                 st["error"] = "worker not reporting"
+            g = (self.central_status.get("cameras") or {}).get(cid)
+            if g:   # GPU layout: frames the GPU process never got to count as dropped too
+                st["dropped_pct"] = max(float(st.get("dropped_pct") or 0), float(g.get("dropped_pct") or 0))
             st["name"] = w["cam"]["name"]
             st["restarts"] = w["restarts"]
             st["pid"] = w["proc"].pid

@@ -32,11 +32,21 @@ Keep this file current: an automatic resume reads it to know where to continue.
       pub/sub (fixed in bench/dev/dev_services.py). Engine children exit when the supervisor dies (engine/watchdog.py).
 
 ## Next
-1. Load ramps on the laptop, short (3 min per step), labelled as laptop numbers: CPU (running / done, see
-   bench/results/), then GPU on the GTX 1650, then CPU N=5 pinned to 4 and 8 logical CPUs, then shift_change N=5.
-2. REPORT.md (## Results, ## Load ramp, ## CPU vs GPU, ## Targets, ## Limits) from bench/results/*.json.
-3. On the test box only (cannot be done here): G4 on the RTX 4080 SUPER, G11 (real clips + a person reviews
-   bench/gt), full 10-minute ramps for both profiles, G14 (hash recorded on the server), 24 h RAM run.
+1. Load ramps still to land on main (laptop, 3 min per step). At 02:48 the earlier session queued them in the
+   background, one after another: CPU shift_change N=5, CPU N=5 on 4 and on 8 logical CPUs, the GPU ramp,
+   CPU N=10,12,16 (`--tag beyond8`). Their JSON stays in that session's working copy, not on main. If
+   `bench/results/ramp_gpu.json` etc. are not on main, re-run them (commands in README "Load ramp"),
+   commit the JSON and summary.json. G12 needs the 'gpu' key in summary.json.
+2. The GPU layout has never run live: the GPU ramp is its first run. The per-camera dropped-frame
+   accounting in engine/gpu_infer.py + supervisor.py (committed untested) must be checked there.
+3. `bench/camera_recovery.py` with a CPU engine running (target <= 15 s; the spec's backoff 1,2,5,10 s plus
+   MediaMTX's 5 s source retry may exceed it after long outages: report it, do not change the backoff).
+4. Run `python -m facecore.selfcheck --device cpu` and `--device gpu`, save to bench/results/selfcheck_*.txt.
+5. REPORT.md: fill the <!-- ... --> placeholders (RECOVERY, MODELS, RAMP_TABLES from
+   `python bench/report_tables.py`, CPUGPU, TARGETS); every number measured or marked as an estimate.
+   Re-run pytest (backend/tests) and the G13/G15 checks, then push.
+6. On the test box only: G4 on the 4080, G11 (real clips + a person reviews bench/gt), full 10-minute ramps,
+   G14 (hash recorded on the server), 24 h RAM run.
 
 ## Coordination (read this if you are the automatic resume run)
 - The earlier session may still be working. Check `git log -1 --format=%cI origin/main` after pulling: if the
