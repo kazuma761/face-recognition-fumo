@@ -39,3 +39,4 @@ auto.key
 *.crt
 *.tsbuildinfo
 frontend/e2e/.fixtures/
+bench/results/*.log
