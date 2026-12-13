@@ -1,0 +1,133 @@
+{
+ "profile": "cpu",
+ "scenario": "staggered",
+ "sim_cores": "8-11",
+ "minutes_per_step": 3.0,
+ "warmup_s": 40.0,
+ "measured_at": "2026-12-13T21:31:07+00:00",
+ "machine": {
+  "host_os": "Windows-11-10.0.26200-SP0",
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "physical_cores": 6,
+  "logical_cpus": 12,
+  "ram_gb": 15.3,
+  "engine_cores": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "gpu": "NVIDIA GeForce GTX 1650, 4096 MiB, 596.49"
+ },
+ "knee": null,
+ "knee_reason": "not reached up to N=5",
+ "targets": {
+  "queue_drain_s (5 cameras; longest backlog >= 2 crops)": {
+   "target": 15.0,
+   "measured": 0.0,
+   "status": "pass"
+  },
+  "ttfi_p95_staggered_s (5 cameras)": {
+   "target": 2.0,
+   "measured": 0.437,
+   "status": "pass"
+  },
+  "engine_cpu_cores_avg (5 cameras)": {
+   "target": 3.0,
+   "measured": 1.32,
+   "status": "pass"
+  },
+  "pass_recall_sim (5 cameras; simulated clip, not ground truth)": {
+   "target": 0.95,
+   "measured": 1.0,
+   "status": "pass"
+  },
+  "false_accepts_sim (5 cameras)": {
+   "target": 0,
+   "measured": 0,
+   "status": "pass"
+  }
+ },
+ "steps": [
+  {
+   "n": 5,
+   "seconds": 180,
+   "samples": 89,
+   "events": 133,
+   "passes_expected": 115,
+   "passes_seen": 115,
+   "recall": 1.0,
+   "known_correct": 58,
+   "false_accepts": 0,
+   "false_rejects": 0,
+   "unknown_correct": 57,
+   "stray_events": 0,
+   "ttfi_s": {
+    "p50": 0.402,
+    "p95": 0.437,
+    "max": 0.455,
+    "n": 58
+   },
+   "unknown_decision_s": {
+    "p50": 1.194,
+    "p95": 1.224,
+    "n": 57
+   },
+   "engine_cpu_cores": {
+    "avg": 1.32,
+    "p95": 1.66
+   },
+   "engine_private_mb": {
+    "start": 1593,
+    "end": 1596,
+    "max": 1613
+   },
+   "queue": {
+    "max": 0,
+    "end": 0,
+    "longest_backlog_s": 0.0
+   },
+   "gpu_util_avg": null,
+   "cameras": {
+    "7": {
+     "live_pct": 100.0,
+     "fps_in": 8.67,
+     "fps_proc": 4.4,
+     "dropped_pct": 0
+    },
+    "8": {
+     "live_pct": 100.0,
+     "fps_in": 8.54,
+     "fps_proc": 4.31,
+     "dropped_pct": 0
+    },
+    "9": {
+     "live_pct": 100.0,
+     "fps_in": 8.7,
+     "fps_proc": 4.39,
+     "dropped_pct": 0
+    },
+    "10": {
+     "live_pct": 100.0,
+     "fps_in": 8.65,
+     "fps_proc": 4.37,
+     "dropped_pct": 0
+    },
+    "11": {
+     "live_pct": 100.0,
+     "fps_in": 8.58,
+     "fps_proc": 4.37,
+     "dropped_pct": 0
+    }
+   },
+   "worst_dropped_pct": 0,
+   "breaks": [],
+   "ok": true
+  }
+ ],
+ "note": "short ramp: fewer minutes per step than the 10 the build prompt asks for"
+}

@@ -234,5 +234,268 @@
    }
   ],
   "file": "bench/results/ramp_cpu.json"
+ },
+ "cpu_shift_change": {
+  "profile": "cpu",
+  "scenario": "shift_change",
+  "sim_cores": null,
+  "minutes_per_step": 3.0,
+  "warmup_s": 40.0,
+  "measured_at": "2026-12-13T21:21:47+00:00",
+  "machine": {
+   "host_os": "Windows-11-10.0.26200-SP0",
+   "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+   "physical_cores": 6,
+   "logical_cpus": 12,
+   "ram_gb": 15.3,
+   "engine_cores": "all",
+   "gpu": "NVIDIA GeForce GTX 1650, 4096 MiB, 596.49"
+  },
+  "knee": null,
+  "knee_reason": "not reached up to N=5",
+  "targets": {
+   "queue_drain_s (5 cameras; longest backlog >= 2 crops)": {
+    "target": 15.0,
+    "measured": 2.0,
+    "status": "pass"
+   },
+   "ttfi_p95_shift_change_s (5 cameras)": {
+    "target": 5.0,
+    "measured": 0.495,
+    "status": "pass"
+   },
+   "engine_cpu_cores_avg (5 cameras)": {
+    "target": 3.0,
+    "measured": 1.58,
+    "status": "pass"
+   },
+   "pass_recall_sim (5 cameras; simulated clip, not ground truth)": {
+    "target": 0.95,
+    "measured": 1.0,
+    "status": "pass"
+   },
+   "false_accepts_sim (5 cameras)": {
+    "target": 0,
+    "measured": 0,
+    "status": "pass"
+   }
+  },
+  "note": "short ramp: fewer minutes per step than the 10 the build prompt asks for",
+  "steps": [
+   {
+    "n": 5,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.452,
+     "p95": 0.495,
+     "max": 0.55,
+     "n": 55
+    },
+    "unknown_decision_s": {
+     "p50": 1.461,
+     "p95": 1.81,
+     "n": 60
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 1.58,
+     "p95": 3.678
+    },
+    "queue": {
+     "max": 8,
+     "end": 0,
+     "longest_backlog_s": 2.0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 1602,
+     "end": 1620,
+     "max": 1624
+    }
+   }
+  ],
+  "file": "bench/results/ramp_cpu_shift_change.json"
+ },
+ "cpu_staggered_cores4": {
+  "profile": "cpu",
+  "scenario": "staggered",
+  "sim_cores": "4-11",
+  "minutes_per_step": 3.0,
+  "warmup_s": 40.0,
+  "measured_at": "2026-12-13T21:26:27+00:00",
+  "machine": {
+   "host_os": "Windows-11-10.0.26200-SP0",
+   "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+   "physical_cores": 6,
+   "logical_cpus": 12,
+   "ram_gb": 15.3,
+   "engine_cores": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "gpu": "NVIDIA GeForce GTX 1650, 4096 MiB, 596.49"
+  },
+  "knee": null,
+  "knee_reason": "not reached up to N=5",
+  "targets": {
+   "queue_drain_s (5 cameras; longest backlog >= 2 crops)": {
+    "target": 15.0,
+    "measured": 0.0,
+    "status": "pass"
+   },
+   "ttfi_p95_staggered_s (5 cameras)": {
+    "target": 2.0,
+    "measured": 0.419,
+    "status": "pass"
+   },
+   "engine_cpu_cores_avg (5 cameras)": {
+    "target": 3.0,
+    "measured": 1.16,
+    "status": "pass"
+   },
+   "pass_recall_sim (5 cameras; simulated clip, not ground truth)": {
+    "target": 0.95,
+    "measured": 1.0,
+    "status": "pass"
+   },
+   "false_accepts_sim (5 cameras)": {
+    "target": 0,
+    "measured": 0,
+    "status": "pass"
+   }
+  },
+  "note": "short ramp: fewer minutes per step than the 10 the build prompt asks for",
+  "steps": [
+   {
+    "n": 5,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.395,
+     "p95": 0.419,
+     "max": 0.443,
+     "n": 58
+    },
+    "unknown_decision_s": {
+     "p50": 1.191,
+     "p95": 1.228,
+     "n": 57
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 1.16,
+     "p95": 1.504
+    },
+    "queue": {
+     "max": 0,
+     "end": 0,
+     "longest_backlog_s": 0.0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 1594,
+     "end": 1601,
+     "max": 1606
+    }
+   }
+  ],
+  "file": "bench/results/ramp_cpu_cores4.json"
+ },
+ "cpu_staggered_cores8": {
+  "profile": "cpu",
+  "scenario": "staggered",
+  "sim_cores": "8-11",
+  "minutes_per_step": 3.0,
+  "warmup_s": 40.0,
+  "measured_at": "2026-12-13T21:31:07+00:00",
+  "machine": {
+   "host_os": "Windows-11-10.0.26200-SP0",
+   "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+   "physical_cores": 6,
+   "logical_cpus": 12,
+   "ram_gb": 15.3,
+   "engine_cores": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gpu": "NVIDIA GeForce GTX 1650, 4096 MiB, 596.49"
+  },
+  "knee": null,
+  "knee_reason": "not reached up to N=5",
+  "targets": {
+   "queue_drain_s (5 cameras; longest backlog >= 2 crops)": {
+    "target": 15.0,
+    "measured": 0.0,
+    "status": "pass"
+   },
+   "ttfi_p95_staggered_s (5 cameras)": {
+    "target": 2.0,
+    "measured": 0.437,
+    "status": "pass"
+   },
+   "engine_cpu_cores_avg (5 cameras)": {
+    "target": 3.0,
+    "measured": 1.32,
+    "status": "pass"
+   },
+   "pass_recall_sim (5 cameras; simulated clip, not ground truth)": {
+    "target": 0.95,
+    "measured": 1.0,
+    "status": "pass"
+   },
+   "false_accepts_sim (5 cameras)": {
+    "target": 0,
+    "measured": 0,
+    "status": "pass"
+   }
+  },
+  "note": "short ramp: fewer minutes per step than the 10 the build prompt asks for",
+  "steps": [
+   {
+    "n": 5,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.402,
+     "p95": 0.437,
+     "max": 0.455,
+     "n": 58
+    },
+    "unknown_decision_s": {
+     "p50": 1.194,
+     "p95": 1.224,
+     "n": 57
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 1.32,
+     "p95": 1.66
+    },
+    "queue": {
+     "max": 0,
+     "end": 0,
+     "longest_backlog_s": 0.0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 1593,
+     "end": 1596,
+     "max": 1613
+    }
+   }
+  ],
+  "file": "bench/results/ramp_cpu_cores8.json"
  }
 }
