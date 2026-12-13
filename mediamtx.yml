@@ -1,0 +1,37 @@
+# MediaMTX relay for faceattend. Each camera is pulled ONCE and re-served:
+# RTSP (8554) to the engine, WebRTC (8889) to browsers. No decoding happens here.
+# Paths are created by the API through the control API (cam<id>, cam<id>_sub); never by hand.
+
+logLevel: info
+
+# Control API: 127.0.0.1 only (it can read source URLs, which contain passwords).
+api: yes
+apiAddress: 127.0.0.1:9997
+
+# Every read/publish is authorised by the faceattend API (/api/media-auth):
+# a logged-in dashboard user (session cookie / JWT) or the engine (ENGINE_MEDIA_TOKEN from .env).
+authMethod: http
+authHTTPAddress: http://127.0.0.1:8091/api/media-auth
+authHTTPExclude:
+  - action: api        # the control API is already bound to localhost
+  - action: metrics
+  - action: pprof
+
+rtsp: yes
+rtspAddress: :8554
+rtspTransports: [tcp]
+
+webrtc: yes
+webrtcAddress: :8889
+webrtcAllowOrigins: ['*']   # tighten to the dashboard origin on the real box
+webrtcLocalUDPAddress: :8189
+
+hls: no
+rtmp: no
+srt: no
+
+pathDefaults:
+  sourceOnDemand: no
+  rtspTransport: tcp
+
+paths: {}

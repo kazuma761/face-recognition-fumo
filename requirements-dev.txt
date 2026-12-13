@@ -1,0 +1,4 @@
+# Optional, for development machines WITHOUT Docker (e.g. a Windows laptop):
+# pgserver ships a private Postgres with pgvector; fakeredis provides an in-process / TCP Redis.
+pgserver>=0.1.4
+fakeredis[lua]>=2.26

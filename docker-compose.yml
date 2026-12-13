@@ -1,0 +1,39 @@
+# Postgres 16 + pgvector, Redis 7 and the MediaMTX relay. Everything binds to 127.0.0.1 except
+# MediaMTX's WebRTC/RTSP ports, which browsers and the engine use (viewer auth goes through the API).
+name: faceattend
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-faceattend}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-faceattend}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-faceattend} -d ${POSTGRES_DB:-faceattend}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # nothing in Redis must survive a restart
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    restart: unless-stopped
+    # host networking: WebRTC needs real UDP ports, and authHTTPAddress reaches the API on 127.0.0.1:8091
+    network_mode: host
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+
+volumes:
+  pgdata:
