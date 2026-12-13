@@ -21,14 +21,30 @@ Keep this file current: an automatic resume reads it to know where to continue.
 - [x] Local end-to-end run (CPU engine, 2 simulated cameras through MediaMTX): see "Measured" below
 - [x] G15 clean (no literal credential URLs; use app.security.with_credentials)
 
+- [x] Phase 7 frontend: every page (Overview with WebRTC grid + overlay + feed + chart; Cameras + camera page with
+      ROI editor and health; Employees list / form / face capture (upload, webcam, live crops) / detail / import;
+      Unknown faces; Attendance; Events; Settings tabs). Error boundary per page.
+- [x] Playwright (frontend/e2e): the 3 flows of the spec pass (G9) with the installed Edge on Windows
+- [x] Gate scripts: bench/gates/enroll_latency.py (G7), camera_live.py (G8), single_engine.py (G10) all pass here
+- [x] bench/loadtest.py (ramp, knee, summary.json); GATES.md (status per machine); README.md
+- [x] Fixes found by the e2e run: numpy/OpenBLAS committed ~350 MB per process on Windows (workers crashed with
+      "Insufficient memory"); BLAS threads now 1 in every package __init__. fakeredis on Windows never delivered
+      pub/sub (fixed in bench/dev/dev_services.py). Engine children exit when the supervisor dies (engine/watchdog.py).
+
 ## Next
-1. Frontend `frontend/src`: layout + all pages (Overview with WHEP grid + overlay canvas + feed + chart,
-   Cameras + camera page with ROI editor, Employees list/new/edit/detail/import, Unknown faces, Attendance,
-   Events, Settings tabs). Playwright: 3 flows (spec "End to end").
-2. bench/gates/*.py (enroll_latency G7, camera_live G8, single_engine G10), GATES.md, prod_db.sha256 note.
-3. bench/loadtest.py (ramp N = 1,2,4,5,6,8; knee; bench/results/summary.json) - CPU here, GPU on the 4080 box.
-4. REPORT.md (## Results, ## Load ramp, ## CPU vs GPU, ## Targets, ## Limits), README.md.
-5. GPU engine run on the laptop (venv-gpu, GTX 1650) as a smoke test of the GPU layout.
+1. Load ramps on the laptop, short (3 min per step), labelled as laptop numbers: CPU (running / done, see
+   bench/results/), then GPU on the GTX 1650, then CPU N=5 pinned to 4 and 8 logical CPUs, then shift_change N=5.
+2. REPORT.md (## Results, ## Load ramp, ## CPU vs GPU, ## Targets, ## Limits) from bench/results/*.json.
+3. On the test box only (cannot be done here): G4 on the RTX 4080 SUPER, G11 (real clips + a person reviews
+   bench/gt), full 10-minute ramps for both profiles, G14 (hash recorded on the server), 24 h RAM run.
+
+## Coordination (read this if you are the automatic resume run)
+- An earlier session may still be running on this laptop with the dev stack up: Postgres 127.0.0.1:5433,
+  Redis 6379, API 8091, MediaMTX 8554/8889/9997, Vite 5173, from the session's own folder. If those ports answer,
+  reuse them; do not start second copies, and do not stop processes you did not start.
+- Only one engine can run (G10). If `bench/results/ramp_*_run.log` was written in the last 30 minutes, a load
+  ramp is running: do not start an engine or another ramp until it ends (its last line is LOADTEST_DONE).
+- Always `git pull --rebase` before pushing; the other session pushes to main too.
 
 ## Dev setup on this Windows laptop (no Docker)
 - Paths: the session folder is very long, so Windows hits MAX_PATH loading DLLs. The venvs live at

@@ -306,6 +306,20 @@ def score(rows: list[tuple], cam_sim: dict[int, int], truth: dict, state: dict, 
             "unknown_decision_s": {"p50": pct(tti_unknown, 50), "p95": pct(tti_unknown, 95), "n": len(tti_unknown)}}
 
 
+def longest_backlog_s(samples: list[dict], at_least: int = 2) -> float:
+    """Longest stretch with >= at_least crops waiting (2 s resolution): how long a burst takes to drain."""
+    best = run = 0.0
+    prev_t = None
+    for s in samples:
+        if s["queue"] >= at_least:
+            run += (s["t"] - prev_t) if prev_t is not None else 2.0
+            best = max(best, run)
+        else:
+            run = 0.0
+        prev_t = s["t"]
+    return round(best, 1)
+
+
 def queue_growing(samples: list[dict]) -> bool:
     """Depth rose in each of 6 consecutive 10 s buckets (medians) and ended >= 5."""
     if not samples:
@@ -331,6 +345,7 @@ def main() -> int:
     ap.add_argument("--warmup", type=float, default=40.0, help="seconds after enabling cameras before measuring")
     ap.add_argument("--scenario", choices=("staggered", "shift_change"), default="staggered")
     ap.add_argument("--cores", default=None, help="pin the engine to these CPUs, e.g. 0-3 (like taskset -c)")
+    ap.add_argument("--sim-cores", default=None, help="pin the simulated cameras' publishers to these CPUs")
     ap.add_argument("--tag", default=None, help="suffix for the result file, e.g. cores4")
     ap.add_argument("--no-summary", action="store_true", help="do not merge into bench/results/summary.json")
     a = ap.parse_args()
@@ -366,6 +381,15 @@ def main() -> int:
     try:
         cams.prepare(n_max)
         streams = start_streams(n_max, stagger, RESULTS / f"{name}_sim.log")
+        sim_cores = parse_cores(a.sim_cores)
+        if sim_cores:
+            time.sleep(2)
+            try:
+                sp_ = psutil.Process(streams.pid)
+                for proc in [sp_] + sp_.children(recursive=True):
+                    proc.cpu_affinity(sim_cores)
+            except psutil.Error as e:
+                say(f"could not pin the publishers to {sim_cores}: {e}")
         engine = start_engine(a.profile, cores, RESULTS / f"{name}_engine.log")
         tree = EngineTree(engine, cores)
         tree.procs()
@@ -438,7 +462,8 @@ def main() -> int:
                                          "p95": pct(cpu, 95)},
                     "engine_private_mb": {"start": round(mem[0]) if mem else None, "end": round(mem[-1]) if mem else None,
                                           "max": round(max(mem)) if mem else None},
-                    "queue": {"max": max(q) if q else None, "end": q[-1] if q else None},
+                    "queue": {"max": max(q) if q else None, "end": q[-1] if q else None,
+                              "longest_backlog_s": longest_backlog_s(samples)},
                     "gpu_util_avg": round(statistics.mean(gpu), 1) if gpu else None,
                     "cameras": per_cam, "worst_dropped_pct": worst, "breaks": reasons, "ok": not reasons}
             out_steps.append(step)
@@ -462,13 +487,15 @@ def main() -> int:
         return {"target": limit, "measured": measured, "status": "pass" if ok else "fail"}
 
     targets = {
+        "queue_drain_s (5 cameras; longest backlog >= 2 crops)": tgt(at5["queue"]["longest_backlog_s"] if at5 else None,
+                                                                     target["queue_drain_s"]),
         f"ttfi_p95_{a.scenario}_s (5 cameras)": tgt(at5["ttfi_s"]["p95"] if at5 else None, ttfi_target),
         "engine_cpu_cores_avg (5 cameras)": tgt(at5["engine_cpu_cores"]["avg"] if at5 else None, target["engine_cpu_cores_avg"]),
         "pass_recall_sim (5 cameras; simulated clip, not ground truth)": tgt(at5["recall"] if at5 else None, target["recall"], False),
         "false_accepts_sim (5 cameras)": tgt(at5["false_accepts"] if at5 else None, 0),
     }
     result = {
-        "profile": a.profile, "scenario": a.scenario, "minutes_per_step": a.minutes, "warmup_s": a.warmup,
+        "profile": a.profile, "scenario": a.scenario, "sim_cores": a.sim_cores, "minutes_per_step": a.minutes, "warmup_s": a.warmup,
         "measured_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "machine": machine(cores),
         "knee": knee["n"] if knee else None,
         "knee_reason": "; ".join(knee["breaks"]) if knee else f"not reached up to N={max(steps)}",
