@@ -49,7 +49,7 @@ G11 is done by a person, not the build.
   CHECK: bash -c "sha256sum -c bench/gates/prod_db.sha256 >/dev/null && echo PROD_UNTOUCHED"
   EXPECT: PROD_UNTOUCHED
 - [ ] G15: No camera passwords committed
-  CHECK: bash -c "git grep -nE 'rtsp://[^:/@ ]+:[^@ ]+@' -- . ':!*.example'; test $? -eq 1 && echo NO_SECRETS"
+  CHECK: bash -c "git grep -nE 'rtsp://[^@ :/]+:[^@ ]+@' -- . ':!*.example'; test $? -eq 1 && echo NO_SECRETS"
   EXPECT: NO_SECRETS
 
 ## Status
@@ -84,3 +84,6 @@ build must never touch:
     sha256sum ../extracted/Visitor-app/office.db > bench/gates/prod_db.sha256
 
 Nothing in this repo opens that file.
+
+G15's pattern is written here as `[^@ :/]` rather than the build prompt's `[^:/@ ]`. Both match
+the same URLs, but the prompt's spelling matches its own text, so G15 would fail on this file.
