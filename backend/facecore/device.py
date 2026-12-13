@@ -106,8 +106,41 @@ def make_session(model_path: str | Path, cfg: DeviceConfig, *, intra_threads: in
             if not cfg.allow_cpu_fallback:
                 raise DeviceError(msg)
             log.warning("%s (continuing: --allow-cpu-fallback)", msg)
+        else:
+            if not cfg.allow_cpu_fallback:
+                # ORT's Python wrapper otherwise re-creates the session on CPU when a CUDA kernel
+                # fails at run time ("Falling back to ['CPUExecutionProvider'] and retrying").
+                sess.disable_fallback()
+            try:
+                _probe(sess)
+            except Exception as e:
+                if not cfg.allow_cpu_fallback:
+                    raise DeviceError(
+                        f"{label}: CUDA session created but a test inference failed: "
+                        f"{str(e).splitlines()[0][:300]}. Check the cuDNN version pinned in "
+                        "requirements-gpu.txt against this GPU/driver.") from e
+                log.warning("%s: CUDA test inference failed (%s); --allow-cpu-fallback", label, e)
+            if sess.get_providers()[0] != "CUDAExecutionProvider" and not cfg.allow_cpu_fallback:
+                raise DeviceError(f"{label}: session fell back to {sess.get_providers()}")
     cfg.active_providers[label] = list(sess.get_providers())
     return sess
+
+
+def _probe(sess) -> None:
+    """One dummy inference, so CUDA/cuDNN problems surface at start, not mid-shift."""
+    import numpy as np
+
+    inp = sess.get_inputs()[0]
+    shape = []
+    for i, d in enumerate(inp.shape):
+        if isinstance(d, int) and d > 0:
+            shape.append(d)
+        else:
+            shape.append(1 if i == 0 else 3 if i == 1 else 640)
+    if len(shape) == 4 and shape[2] == 112:
+        shape[3] = 112
+    x = np.zeros(shape, dtype=np.float32)
+    sess.run(None, {inp.name: x})
 
 
 def physical_cores() -> int:

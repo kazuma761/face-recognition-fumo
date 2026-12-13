@@ -1,3 +1,7 @@
 -r requirements-base.txt
 # CUDA runtime and cuDNN come from the pip wheels; the host only needs an NVIDIA driver for CUDA 12.
 onnxruntime-gpu[cuda,cudnn]==1.23.2
+# Pin cuDNN: 9.29 (pulled by default in Dec 2026) fails in ORT 1.23.2 with
+# "CUDNN_FE failure 11: CUDNN_BACKEND_API_FAILED" (seen on a GTX 1650, driver 596.49);
+# 9.10.2.21 works. facecore runs a test inference at start and exits 2 if CUDA cannot run.
+nvidia-cudnn-cu12==9.10.2.21
