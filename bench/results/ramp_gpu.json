@@ -1,0 +1,487 @@
+{
+ "profile": "gpu",
+ "scenario": "staggered",
+ "sim_cores": null,
+ "minutes_per_step": 3.0,
+ "warmup_s": 40.0,
+ "measured_at": "2026-12-13T21:54:22+00:00",
+ "machine": {
+  "host_os": "Windows-11-10.0.26200-SP0",
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "physical_cores": 6,
+  "logical_cpus": 12,
+  "ram_gb": 15.3,
+  "engine_cores": "all",
+  "gpu": "NVIDIA GeForce GTX 1650, 4096 MiB, 596.49"
+ },
+ "knee": 2,
+ "knee_reason": "cameras not live: [8]",
+ "targets": {
+  "queue_drain_s (5 cameras; longest backlog >= 2 crops)": {
+   "target": 5.0,
+   "measured": 0.0,
+   "status": "pass"
+  },
+  "ttfi_p95_staggered_s (5 cameras)": {
+   "target": 1.0,
+   "measured": 0.169,
+   "status": "pass"
+  },
+  "engine_cpu_cores_avg (5 cameras)": {
+   "target": 1.5,
+   "measured": 1.69,
+   "status": "fail"
+  },
+  "pass_recall_sim (5 cameras; simulated clip, not ground truth)": {
+   "target": 0.97,
+   "measured": 0.8,
+   "status": "fail"
+  },
+  "false_accepts_sim (5 cameras)": {
+   "target": 0,
+   "measured": 0,
+   "status": "pass"
+  }
+ },
+ "steps": [
+  {
+   "n": 1,
+   "seconds": 180,
+   "samples": 89,
+   "events": 25,
+   "passes_expected": 23,
+   "passes_seen": 23,
+   "recall": 1.0,
+   "known_correct": 11,
+   "false_accepts": 0,
+   "false_rejects": 0,
+   "unknown_correct": 12,
+   "stray_events": 0,
+   "ttfi_s": {
+    "p50": 0.149,
+    "p95": 0.163,
+    "max": 0.166,
+    "n": 11
+   },
+   "unknown_decision_s": {
+    "p50": 0.751,
+    "p95": 0.759,
+    "n": 12
+   },
+   "engine_cpu_cores": {
+    "avg": 0.47,
+    "p95": 0.673
+   },
+   "engine_private_mb": {
+    "start": 2649,
+    "end": 2649,
+    "max": 2666
+   },
+   "queue": {
+    "max": 1,
+    "end": 0,
+    "longest_backlog_s": 0.0
+   },
+   "gpu_util_avg": 25.0,
+   "cameras": {
+    "7": {
+     "live_pct": 100.0,
+     "fps_in": 10.01,
+     "fps_proc": 8.05,
+     "dropped_pct": 0
+    }
+   },
+   "worst_dropped_pct": 0,
+   "breaks": [],
+   "ok": true
+  },
+  {
+   "n": 2,
+   "seconds": 180,
+   "samples": 89,
+   "events": 42,
+   "passes_expected": 46,
+   "passes_seen": 40,
+   "recall": 0.8696,
+   "known_correct": 21,
+   "false_accepts": 0,
+   "false_rejects": 0,
+   "unknown_correct": 19,
+   "stray_events": 0,
+   "ttfi_s": {
+    "p50": 0.126,
+    "p95": 0.163,
+    "max": 0.164,
+    "n": 21
+   },
+   "unknown_decision_s": {
+    "p50": 0.804,
+    "p95": 0.821,
+    "n": 19
+   },
+   "engine_cpu_cores": {
+    "avg": 0.72,
+    "p95": 1.435
+   },
+   "engine_private_mb": {
+    "start": 2655,
+    "end": 2766,
+    "max": 2778
+   },
+   "queue": {
+    "max": 1,
+    "end": 0,
+    "longest_backlog_s": 0.0
+   },
+   "gpu_util_avg": 30.0,
+   "cameras": {
+    "7": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 8.1,
+     "dropped_pct": 0
+    },
+    "8": {
+     "live_pct": 73.0,
+     "fps_in": 7.21,
+     "fps_proc": 5.98,
+     "dropped_pct": 0
+    }
+   },
+   "worst_dropped_pct": 0,
+   "breaks": [
+    "cameras not live: [8]"
+   ],
+   "ok": false
+  },
+  {
+   "n": 4,
+   "seconds": 180,
+   "samples": 89,
+   "events": 75,
+   "passes_expected": 92,
+   "passes_seen": 69,
+   "recall": 0.75,
+   "known_correct": 35,
+   "false_accepts": 0,
+   "false_rejects": 0,
+   "unknown_correct": 34,
+   "stray_events": 0,
+   "ttfi_s": {
+    "p50": 0.118,
+    "p95": 0.135,
+    "max": 0.14,
+    "n": 35
+   },
+   "unknown_decision_s": {
+    "p50": 0.825,
+    "p95": 0.856,
+    "n": 34
+   },
+   "engine_cpu_cores": {
+    "avg": 1.24,
+    "p95": 2.139
+   },
+   "engine_private_mb": {
+    "start": 2838,
+    "end": 3013,
+    "max": 3013
+   },
+   "queue": {
+    "max": 1,
+    "end": 0,
+    "longest_backlog_s": 0.0
+   },
+   "gpu_util_avg": 40.9,
+   "cameras": {
+    "7": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 8.11,
+     "dropped_pct": 0
+    },
+    "8": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 8.0,
+     "dropped_pct": 0.06
+    },
+    "9": {
+     "live_pct": 95.5,
+     "fps_in": 9.4,
+     "fps_proc": 7.66,
+     "dropped_pct": 0.06
+    },
+    "10": {
+     "live_pct": 2.2,
+     "fps_in": 0.13,
+     "fps_proc": 0.11,
+     "dropped_pct": 0
+    }
+   },
+   "worst_dropped_pct": 0.06,
+   "breaks": [
+    "cameras not live: [10]"
+   ],
+   "ok": false
+  },
+  {
+   "n": 5,
+   "seconds": 180,
+   "samples": 89,
+   "events": 100,
+   "passes_expected": 115,
+   "passes_seen": 92,
+   "recall": 0.8,
+   "known_correct": 46,
+   "false_accepts": 0,
+   "false_rejects": 0,
+   "unknown_correct": 46,
+   "stray_events": 0,
+   "ttfi_s": {
+    "p50": 0.124,
+    "p95": 0.169,
+    "max": 0.187,
+    "n": 46
+   },
+   "unknown_decision_s": {
+    "p50": 0.9,
+    "p95": 0.954,
+    "n": 46
+   },
+   "engine_cpu_cores": {
+    "avg": 1.69,
+    "p95": 2.561
+   },
+   "engine_private_mb": {
+    "start": 3083,
+    "end": 3082,
+    "max": 3107
+   },
+   "queue": {
+    "max": 1,
+    "end": 0,
+    "longest_backlog_s": 0.0
+   },
+   "gpu_util_avg": 52.3,
+   "cameras": {
+    "7": {
+     "live_pct": 100.0,
+     "fps_in": 9.99,
+     "fps_proc": 8.03,
+     "dropped_pct": 0.88
+    },
+    "8": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 7.8,
+     "dropped_pct": 1.19
+    },
+    "9": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 8.12,
+     "dropped_pct": 1.43
+    },
+    "10": {
+     "live_pct": 100.0,
+     "fps_in": 9.99,
+     "fps_proc": 7.94,
+     "dropped_pct": 0.75
+    },
+    "11": {
+     "live_pct": 0.0,
+     "fps_in": 0,
+     "fps_proc": 0,
+     "dropped_pct": 0
+    }
+   },
+   "worst_dropped_pct": 1.43,
+   "breaks": [
+    "cameras not live: [11]"
+   ],
+   "ok": false
+  },
+  {
+   "n": 6,
+   "seconds": 180,
+   "samples": 89,
+   "events": 132,
+   "passes_expected": 138,
+   "passes_seen": 119,
+   "recall": 0.8623,
+   "known_correct": 60,
+   "false_accepts": 0,
+   "false_rejects": 0,
+   "unknown_correct": 59,
+   "stray_events": 0,
+   "ttfi_s": {
+    "p50": 0.151,
+    "p95": 0.194,
+    "max": 0.21,
+    "n": 60
+   },
+   "unknown_decision_s": {
+    "p50": 1.184,
+    "p95": 1.423,
+    "n": 59
+   },
+   "engine_cpu_cores": {
+    "avg": 1.96,
+    "p95": 3.175
+   },
+   "engine_private_mb": {
+    "start": 3025,
+    "end": 3246,
+    "max": 3251
+   },
+   "queue": {
+    "max": 1,
+    "end": 0,
+    "longest_backlog_s": 0.0
+   },
+   "gpu_util_avg": 56.2,
+   "cameras": {
+    "7": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 7.98,
+     "dropped_pct": 18.54
+    },
+    "8": {
+     "live_pct": 100.0,
+     "fps_in": 10.01,
+     "fps_proc": 8.19,
+     "dropped_pct": 18.77
+    },
+    "9": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 8.03,
+     "dropped_pct": 18.22
+    },
+    "10": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 7.98,
+     "dropped_pct": 18.67
+    },
+    "11": {
+     "live_pct": 42.7,
+     "fps_in": 4.2,
+     "fps_proc": 3.42,
+     "dropped_pct": 13.72
+    },
+    "12": {
+     "live_pct": 71.9,
+     "fps_in": 7.04,
+     "fps_proc": 5.63,
+     "dropped_pct": 17.85
+    }
+   },
+   "worst_dropped_pct": 18.77,
+   "breaks": [
+    "a camera dropped 18.77% of frames",
+    "cameras not live: [11, 12]"
+   ],
+   "ok": false
+  },
+  {
+   "n": 8,
+   "seconds": 180,
+   "samples": 89,
+   "events": 173,
+   "passes_expected": 184,
+   "passes_seen": 160,
+   "recall": 0.8696,
+   "known_correct": 81,
+   "false_accepts": 0,
+   "false_rejects": 0,
+   "unknown_correct": 79,
+   "stray_events": 0,
+   "ttfi_s": {
+    "p50": 0.183,
+    "p95": 0.228,
+    "max": 0.233,
+    "n": 81
+   },
+   "unknown_decision_s": {
+    "p50": 1.626,
+    "p95": 1.708,
+    "n": 79
+   },
+   "engine_cpu_cores": {
+    "avg": 2.49,
+    "p95": 3.454
+   },
+   "engine_private_mb": {
+    "start": 3362,
+    "end": 3401,
+    "max": 3439
+   },
+   "queue": {
+    "max": 1,
+    "end": 1,
+    "longest_backlog_s": 0.0
+   },
+   "gpu_util_avg": 54.4,
+   "cameras": {
+    "7": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 7.93,
+     "dropped_pct": 39.37
+    },
+    "8": {
+     "live_pct": 100.0,
+     "fps_in": 9.99,
+     "fps_proc": 7.95,
+     "dropped_pct": 39.85
+    },
+    "9": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 8.01,
+     "dropped_pct": 40.31
+    },
+    "10": {
+     "live_pct": 100.0,
+     "fps_in": 10.01,
+     "fps_proc": 7.98,
+     "dropped_pct": 39.64
+    },
+    "11": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 8.03,
+     "dropped_pct": 40.01
+    },
+    "12": {
+     "live_pct": 100.0,
+     "fps_in": 10.0,
+     "fps_proc": 7.84,
+     "dropped_pct": 39.53
+    },
+    "13": {
+     "live_pct": 93.3,
+     "fps_in": 9.26,
+     "fps_proc": 7.46,
+     "dropped_pct": 37.7
+    },
+    "14": {
+     "live_pct": 0.0,
+     "fps_in": 0,
+     "fps_proc": 0,
+     "dropped_pct": 0
+    }
+   },
+   "worst_dropped_pct": 40.31,
+   "breaks": [
+    "a camera dropped 40.31% of frames",
+    "cameras not live: [13, 14]"
+   ],
+   "ok": false
+  }
+ ],
+ "note": "short ramp: fewer minutes per step than the 10 the build prompt asks for"
+}

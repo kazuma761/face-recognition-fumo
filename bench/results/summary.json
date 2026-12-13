@@ -497,5 +497,265 @@
    }
   ],
   "file": "bench/results/ramp_cpu_cores8.json"
+ },
+ "gpu": {
+  "profile": "gpu",
+  "scenario": "staggered",
+  "sim_cores": null,
+  "minutes_per_step": 3.0,
+  "warmup_s": 40.0,
+  "measured_at": "2026-12-13T21:54:22+00:00",
+  "machine": {
+   "host_os": "Windows-11-10.0.26200-SP0",
+   "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+   "physical_cores": 6,
+   "logical_cpus": 12,
+   "ram_gb": 15.3,
+   "engine_cores": "all",
+   "gpu": "NVIDIA GeForce GTX 1650, 4096 MiB, 596.49"
+  },
+  "knee": 2,
+  "knee_reason": "cameras not live: [8]",
+  "targets": {
+   "queue_drain_s (5 cameras; longest backlog >= 2 crops)": {
+    "target": 5.0,
+    "measured": 0.0,
+    "status": "pass"
+   },
+   "ttfi_p95_staggered_s (5 cameras)": {
+    "target": 1.0,
+    "measured": 0.169,
+    "status": "pass"
+   },
+   "engine_cpu_cores_avg (5 cameras)": {
+    "target": 1.5,
+    "measured": 1.69,
+    "status": "fail"
+   },
+   "pass_recall_sim (5 cameras; simulated clip, not ground truth)": {
+    "target": 0.97,
+    "measured": 0.8,
+    "status": "fail"
+   },
+   "false_accepts_sim (5 cameras)": {
+    "target": 0,
+    "measured": 0,
+    "status": "pass"
+   }
+  },
+  "note": "short ramp: fewer minutes per step than the 10 the build prompt asks for",
+  "steps": [
+   {
+    "n": 1,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.149,
+     "p95": 0.163,
+     "max": 0.166,
+     "n": 11
+    },
+    "unknown_decision_s": {
+     "p50": 0.751,
+     "p95": 0.759,
+     "n": 12
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 0.47,
+     "p95": 0.673
+    },
+    "queue": {
+     "max": 1,
+     "end": 0,
+     "longest_backlog_s": 0.0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": 25.0,
+    "engine_private_mb": {
+     "start": 2649,
+     "end": 2649,
+     "max": 2666
+    }
+   },
+   {
+    "n": 2,
+    "ok": false,
+    "breaks": [
+     "cameras not live: [8]"
+    ],
+    "ttfi_s": {
+     "p50": 0.126,
+     "p95": 0.163,
+     "max": 0.164,
+     "n": 21
+    },
+    "unknown_decision_s": {
+     "p50": 0.804,
+     "p95": 0.821,
+     "n": 19
+    },
+    "recall": 0.8696,
+    "engine_cpu_cores": {
+     "avg": 0.72,
+     "p95": 1.435
+    },
+    "queue": {
+     "max": 1,
+     "end": 0,
+     "longest_backlog_s": 0.0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": 30.0,
+    "engine_private_mb": {
+     "start": 2655,
+     "end": 2766,
+     "max": 2778
+    }
+   },
+   {
+    "n": 4,
+    "ok": false,
+    "breaks": [
+     "cameras not live: [10]"
+    ],
+    "ttfi_s": {
+     "p50": 0.118,
+     "p95": 0.135,
+     "max": 0.14,
+     "n": 35
+    },
+    "unknown_decision_s": {
+     "p50": 0.825,
+     "p95": 0.856,
+     "n": 34
+    },
+    "recall": 0.75,
+    "engine_cpu_cores": {
+     "avg": 1.24,
+     "p95": 2.139
+    },
+    "queue": {
+     "max": 1,
+     "end": 0,
+     "longest_backlog_s": 0.0
+    },
+    "worst_dropped_pct": 0.06,
+    "gpu_util_avg": 40.9,
+    "engine_private_mb": {
+     "start": 2838,
+     "end": 3013,
+     "max": 3013
+    }
+   },
+   {
+    "n": 5,
+    "ok": false,
+    "breaks": [
+     "cameras not live: [11]"
+    ],
+    "ttfi_s": {
+     "p50": 0.124,
+     "p95": 0.169,
+     "max": 0.187,
+     "n": 46
+    },
+    "unknown_decision_s": {
+     "p50": 0.9,
+     "p95": 0.954,
+     "n": 46
+    },
+    "recall": 0.8,
+    "engine_cpu_cores": {
+     "avg": 1.69,
+     "p95": 2.561
+    },
+    "queue": {
+     "max": 1,
+     "end": 0,
+     "longest_backlog_s": 0.0
+    },
+    "worst_dropped_pct": 1.43,
+    "gpu_util_avg": 52.3,
+    "engine_private_mb": {
+     "start": 3083,
+     "end": 3082,
+     "max": 3107
+    }
+   },
+   {
+    "n": 6,
+    "ok": false,
+    "breaks": [
+     "a camera dropped 18.77% of frames",
+     "cameras not live: [11, 12]"
+    ],
+    "ttfi_s": {
+     "p50": 0.151,
+     "p95": 0.194,
+     "max": 0.21,
+     "n": 60
+    },
+    "unknown_decision_s": {
+     "p50": 1.184,
+     "p95": 1.423,
+     "n": 59
+    },
+    "recall": 0.8623,
+    "engine_cpu_cores": {
+     "avg": 1.96,
+     "p95": 3.175
+    },
+    "queue": {
+     "max": 1,
+     "end": 0,
+     "longest_backlog_s": 0.0
+    },
+    "worst_dropped_pct": 18.77,
+    "gpu_util_avg": 56.2,
+    "engine_private_mb": {
+     "start": 3025,
+     "end": 3246,
+     "max": 3251
+    }
+   },
+   {
+    "n": 8,
+    "ok": false,
+    "breaks": [
+     "a camera dropped 40.31% of frames",
+     "cameras not live: [13, 14]"
+    ],
+    "ttfi_s": {
+     "p50": 0.183,
+     "p95": 0.228,
+     "max": 0.233,
+     "n": 81
+    },
+    "unknown_decision_s": {
+     "p50": 1.626,
+     "p95": 1.708,
+     "n": 79
+    },
+    "recall": 0.8696,
+    "engine_cpu_cores": {
+     "avg": 2.49,
+     "p95": 3.454
+    },
+    "queue": {
+     "max": 1,
+     "end": 1,
+     "longest_backlog_s": 0.0
+    },
+    "worst_dropped_pct": 40.31,
+    "gpu_util_avg": 54.4,
+    "engine_private_mb": {
+     "start": 3362,
+     "end": 3401,
+     "max": 3439
+    }
+   }
+  ],
+  "file": "bench/results/ramp_gpu.json"
  }
 }
