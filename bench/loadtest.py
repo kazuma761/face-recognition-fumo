@@ -92,8 +92,23 @@ def parse_cores(spec: str | None) -> list[int] | None:
     return out
 
 
+def cpu_name() -> str:
+    try:
+        if sys.platform == "win32":
+            import winreg
+
+            k = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0")
+            return str(winreg.QueryValueEx(k, "ProcessorNameString")[0]).strip()
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or platform.machine()
+
+
 def machine(cores: list[int] | None) -> dict:
-    info = {"host_os": platform.platform(), "cpu": platform.processor() or platform.machine(),
+    info = {"host_os": platform.platform(), "cpu": cpu_name(),
             "physical_cores": psutil.cpu_count(False), "logical_cpus": psutil.cpu_count(),
             "ram_gb": round(psutil.virtual_memory().total / 2**30, 1), "engine_cores": cores or "all"}
     try:
