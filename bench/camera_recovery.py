@@ -4,7 +4,7 @@
 
 Needs a running engine. Publishes the simulated clip as sim8, adds a probe camera for it, and
 "unplugs" it by stopping the publisher: MediaMTX loses the source, the engine's reader sees no
-frames and reconnects with backoff (1, 2, 5, 10 s). After each outage the publisher starts again
+frames and reconnects with backoff (1, 2, 5, then 10 s). After each outage the publisher starts again
 and the script measures until the engine reports the camera live with fresh frames.
 Target (build prompt): live again <= 15 s after the camera returns.
 

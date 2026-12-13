@@ -374,8 +374,15 @@ def main() -> int:
     cores = parse_cores(a.cores)
     RESULTS.mkdir(parents=True, exist_ok=True)
     name = f"ramp_{a.profile}" + (f"_{a.scenario}" if a.scenario != "staggered" else "") + (f"_{a.tag}" if a.tag else "")
-    if bus.engine_status() and bus.engine_status().get("online"):
-        fail("an engine is already running; stop it first (the ramp starts and measures its own)")
+    # the status key outlives an engine by up to 10 s: wait that out, and ignore a status whose pid is gone
+    t_wait = time.time()
+    while True:
+        st = bus.engine_status() or {}
+        if not st.get("online") or not psutil.pid_exists(int(st.get("pid") or 0)):
+            break
+        if time.time() - t_wait > 15:
+            fail("an engine is already running; stop it first (the ramp starts and measures its own)")
+        time.sleep(1)
     cfg = get_config()
     host = cfg.mediamtx_rtsp.split("://", 1)[1].rstrip("/")
     token = cfg.engine_media_token or dotenv().get("ENGINE_MEDIA_TOKEN")

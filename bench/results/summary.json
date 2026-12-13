@@ -1,0 +1,238 @@
+{
+ "cpu": {
+  "profile": "cpu",
+  "scenario": "staggered",
+  "minutes_per_step": 3.0,
+  "warmup_s": 40.0,
+  "measured_at": "2026-12-13T21:17:50+00:00",
+  "machine": {
+   "host_os": "Windows-11-10.0.26200-SP0",
+   "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+   "physical_cores": 6,
+   "logical_cpus": 12,
+   "ram_gb": 15.3,
+   "engine_cores": "all",
+   "gpu": "NVIDIA GeForce GTX 1650, 4096 MiB, 596.49"
+  },
+  "knee": null,
+  "knee_reason": "not reached up to N=8",
+  "targets": {
+   "ttfi_p95_staggered_s (5 cameras)": {
+    "target": 2.0,
+    "measured": 0.491,
+    "status": "pass"
+   },
+   "engine_cpu_cores_avg (5 cameras)": {
+    "target": 3.0,
+    "measured": 1.39,
+    "status": "pass"
+   },
+   "pass_recall_sim (5 cameras; simulated clip, not ground truth)": {
+    "target": 0.95,
+    "measured": 1.0,
+    "status": "pass"
+   },
+   "false_accepts_sim (5 cameras)": {
+    "target": 0,
+    "measured": 0,
+    "status": "pass"
+   }
+  },
+  "note": "short ramp: fewer minutes per step than the 10 the build prompt asks for",
+  "steps": [
+   {
+    "n": 1,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.375,
+     "p95": 0.385,
+     "max": 0.391,
+     "n": 11
+    },
+    "unknown_decision_s": {
+     "p50": 1.174,
+     "p95": 1.181,
+     "n": 12
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 0.23,
+     "p95": 0.522
+    },
+    "queue": {
+     "max": 0,
+     "end": 0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 717,
+     "end": 717,
+     "max": 728
+    }
+   },
+   {
+    "n": 2,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.404,
+     "p95": 0.44,
+     "max": 0.449,
+     "n": 23
+    },
+    "unknown_decision_s": {
+     "p50": 1.186,
+     "p95": 1.223,
+     "n": 23
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 0.46,
+     "p95": 0.97
+    },
+    "queue": {
+     "max": 0,
+     "end": 0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 936,
+     "end": 937,
+     "max": 943
+    }
+   },
+   {
+    "n": 4,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.443,
+     "p95": 0.477,
+     "max": 0.513,
+     "n": 46
+    },
+    "unknown_decision_s": {
+     "p50": 1.223,
+     "p95": 1.258,
+     "n": 46
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 1.04,
+     "p95": 2.123
+    },
+    "queue": {
+     "max": 0,
+     "end": 0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 1376,
+     "end": 1379,
+     "max": 1389
+    }
+   },
+   {
+    "n": 5,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.451,
+     "p95": 0.491,
+     "max": 0.512,
+     "n": 57
+    },
+    "unknown_decision_s": {
+     "p50": 1.243,
+     "p95": 1.286,
+     "n": 58
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 1.39,
+     "p95": 2.776
+    },
+    "queue": {
+     "max": 0,
+     "end": 0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 1604,
+     "end": 1600,
+     "max": 1615
+    }
+   },
+   {
+    "n": 6,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.457,
+     "p95": 0.55,
+     "max": 0.587,
+     "n": 69
+    },
+    "unknown_decision_s": {
+     "p50": 1.258,
+     "p95": 1.643,
+     "n": 69
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 1.64,
+     "p95": 3.418
+    },
+    "queue": {
+     "max": 3,
+     "end": 0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 1820,
+     "end": 1821,
+     "max": 1832
+    }
+   },
+   {
+    "n": 8,
+    "ok": true,
+    "breaks": [],
+    "ttfi_s": {
+     "p50": 0.524,
+     "p95": 0.701,
+     "max": 0.805,
+     "n": 92
+    },
+    "unknown_decision_s": {
+     "p50": 1.47,
+     "p95": 2.072,
+     "n": 92
+    },
+    "recall": 1.0,
+    "engine_cpu_cores": {
+     "avg": 2.7,
+     "p95": 5.683
+    },
+    "queue": {
+     "max": 9,
+     "end": 0
+    },
+    "worst_dropped_pct": 0,
+    "gpu_util_avg": null,
+    "engine_private_mb": {
+     "start": 2268,
+     "end": 2269,
+     "max": 2292
+    }
+   }
+  ],
+  "file": "bench/results/ramp_cpu.json"
+ }
+}

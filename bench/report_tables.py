@@ -32,9 +32,10 @@ def ramp_table(path: Path) -> str:
             f"{m.get('ram_gb')} GB{', ' + m['gpu'] if m.get('gpu') else ''}); engine CPUs: {m.get('engine_cores')}; "
             f"{r['minutes_per_step']:g} min per step after {r['warmup_s']:g} s warm-up. "
             f"Knee: **{r['knee'] if r['knee'] is not None else 'not reached'}** ({r['knee_reason']}).\n\n")
-    rows = ["| N | time to first ID p50 / p95 (s) | 'unknown' decided p95 (s) | passes seen / expected | identified / false accepts "
+    rows = ["| N | time to first ID p50 / p95 (s) | 'unknown' decided p95 (s) | passes seen / expected "
+            "| enrolled: identified / missed | not enrolled: unknown / false accept "
             "| engine CPU avg / p95 (cores) | engine RAM (MB) | queue max / longest backlog (s) | worst drop % | GPU % | result |",
-            "|---|---|---|---|---|---|---|---|---|---|---|"]
+            "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for s in r["steps"]:
         t = s["ttfi_s"]
         u = s.get("unknown_decision_s") or {}
@@ -42,7 +43,8 @@ def ramp_table(path: Path) -> str:
         mem = s["engine_private_mb"]
         q = s["queue"]
         rows.append(f"| {s['n']} | {f(t['p50'])} / {f(t['p95'])} | {f(u.get('p95'))} | {s['passes_seen']} / {s['passes_expected']} "
-                    f"| {s['known_correct']} / {s['false_accepts']} | {f(cpu['avg'])} / {f(cpu['p95'])} "
+                    f"| {s['known_correct']} / {s['false_rejects']} | {s['unknown_correct']} / {s['false_accepts']} "
+                    f"| {f(cpu['avg'])} / {f(cpu['p95'])} "
                     f"| {f(mem['start'])} -> {f(mem['end'])} | {f(q['max'])} / {f(q.get('longest_backlog_s'))} "
                     f"| {f(s['worst_dropped_pct'], 1)} | {f(s.get('gpu_util_avg'), 0)} "
                     f"| {'ok' if s['ok'] else '; '.join(s['breaks'])} |")
