@@ -144,12 +144,20 @@ def _probe(sess) -> None:
 
 
 def physical_cores() -> int:
+    """Physical cores this process may use: all of them, or its share under taskset / an affinity mask."""
     try:
         import psutil
 
-        n = psutil.cpu_count(logical=False)
-        if n:
-            return int(n)
+        phys = psutil.cpu_count(logical=False) or 0
+        logical = psutil.cpu_count() or 0
+        try:
+            allowed = len(psutil.Process().cpu_affinity())
+        except (AttributeError, psutil.Error):   # no affinity API on this OS
+            allowed = logical
+        if phys and logical:
+            if 0 < allowed < logical:
+                return max(1, round(allowed * phys / logical))
+            return int(phys)
     except Exception:  # pragma: no cover
         pass
     return max(1, (os.cpu_count() or 2) // 2)

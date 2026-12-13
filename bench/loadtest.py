@@ -38,6 +38,7 @@ import argparse
 import json
 import os
 import platform
+import shutil
 import statistics
 import subprocess
 import sys
@@ -145,13 +146,17 @@ class EngineTree:
 
 def start_engine(profile: str, cores: list[int] | None, log_path: Path) -> subprocess.Popen:
     log = open(log_path, "w")
-    p = subprocess.Popen([sys.executable, "-m", "engine", "--device", profile], cwd=ROOT / "backend",
-                         stdout=log, stderr=subprocess.STDOUT)
-    if cores:
-        try:
-            psutil.Process(p.pid).cpu_affinity(cores)   # before it spawns workers: they inherit it
-        except psutil.Error as e:
-            say(f"could not pin the engine to {cores}: {e}")
+    cmd = [sys.executable, "-m", "engine", "--device", profile]
+    if cores and shutil.which("taskset"):
+        cmd = ["taskset", "-c", ",".join(map(str, cores))] + cmd
+    elif cores:
+        # no taskset (Windows): pin the interpreter itself before any engine code runs; every process
+        # the engine starts inherits the mask, and the recogniser pool is sized to it
+        cmd = [sys.executable, "-c",
+               "import psutil, runpy, sys; psutil.Process().cpu_affinity(%r); "
+               "sys.argv = ['engine', '--device', %r]; runpy.run_module('engine', run_name='__main__', alter_sys=True)"
+               % (cores, profile)]
+    p = subprocess.Popen(cmd, cwd=ROOT / "backend", stdout=log, stderr=subprocess.STDOUT)
     t0 = time.time()
     while True:
         st = bus.engine_status()
