@@ -1,0 +1,22 @@
+# CPU profile: one worker process per camera (ingest, motion, detection, tracking, crops);
+# aligned 112x112 crops go to ONE central recogniser process over a multiprocessing queue.
+device: cpu
+layout: cpu
+detector: det_500m          # yunet is the alternative
+detector_size: 640
+detect_on_roi: true
+redetector: det_2.5g        # precise points on the main-stream keyframe (high-res crop)
+recognizer: w600k_r50
+recognizer_workers: auto    # physical cores - 3, minimum 2; 1 ORT thread each
+decode_threads: 1
+sub_stream: all_frames_when_active   # sub (720p) every frame while active
+main_stream: keyframes_only          # skip_frame = NONKEY; camera GOP ~0.5 s
+fps_idle: 1                 # sub-stream keyframes only + motion check
+fps_active: 5
+motion: {width: 160, alpha: 0.05, threshold: 25, min_pct: 0.4, hold_s: 2.0}
+tracker: {iou: 0.3, confirm_hits: 2, max_age_s: 1.5}
+crops_per_track: 8
+embeds: {identified: 3, unknown: 5}
+max_queue: 500
+overlay_hz: 5
+context_px: 320             # snapshot JPEG long side

@@ -1,0 +1,22 @@
+# GPU profile: camera workers only decode and downscale; frames go through shared memory
+# (3 slots per camera) to ONE central GPU process that detects, tracks and embeds for all cameras.
+device: gpu
+layout: gpu
+detector: det_10g
+detector_size: 640
+recognizer: w600k_r50
+batch: 32                   # embedding batch size (det_10g ONNX has no usable batch dim: 1 frame at a time)
+fp16: false                 # experiment
+decode_threads: 2
+main_stream: processing_rate
+frame_max_width: 1920       # downscale in the worker before shared memory
+shm_slots: 3
+fps_idle: 2
+fps_active: 10
+motion: {width: 160, alpha: 0.05, threshold: 25, min_pct: 0.4, hold_s: 2.0}
+tracker: {iou: 0.3, confirm_hits: 2, max_age_s: 1.5}
+crops_per_track: 8
+embeds: {identified: 8, unknown: 8}   # up to 8; stop once identified
+max_queue: 500
+overlay_hz: 5
+context_px: 320
