@@ -76,7 +76,7 @@ def test_enroll_flow_checks_and_search(client):
                            ("files", ("a2.jpg", jpg(flipped), "image/jpeg"))]).json()
     assert len(r["accepted"]) == 2, r
     templates = client.get(f"/api/employees/{a['id']}/faces").json()
-    assert len(templates) >= 2
+    assert len(templates["enrolled"]) >= 2
 
     # a different person's photo on A's profile is refused (same-person check)
     r = client.post(f"/api/employees/{a['id']}/faces", files=[("files", ("x.jpg", jpg(faces[1]), "image/jpeg"))]).json()

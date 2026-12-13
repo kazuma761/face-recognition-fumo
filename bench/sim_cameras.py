@@ -2,7 +2,7 @@
 sim<i> and sim<i>_sub (stream copy, real-time pacing; no re-encoding, so it is cheap).
 Publishing uses the engine credentials (ENGINE_MEDIA_TOKEN from .env); nothing touches a real camera.
 
-  python bench/sim_cameras.py --count 4 [--stagger 7] [--rtsp rtsp://127.0.0.1:8554]
+  python bench/sim_cameras.py --count 4 [--first 1] [--stagger 7] [--rtsp rtsp://127.0.0.1:8554]
 
 Then add cameras in the dashboard (or bench/dev/seed_sim.py) pointing at the relay paths
 sim1 / sim1_sub, with user "engine" and the ENGINE_MEDIA_TOKEN as the password.
@@ -94,6 +94,7 @@ def main() -> int:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=4)
+    ap.add_argument("--first", type=int, default=1, help="number of the first path (sim<first>)")
     ap.add_argument("--stagger", type=float, default=7.0, help="seconds between camera start times")
     ap.add_argument("--rtsp", default=None, help="MediaMTX RTSP base (default MEDIAMTX_RTSP)")
     ap.add_argument("--clips", default=str(ROOT / "bench" / "clips"))
@@ -107,15 +108,15 @@ def main() -> int:
     clips = Path(a.clips)
     stop = threading.Event()
     threads = []
-    for i in range(1, a.count + 1):
+    for i in range(a.first, a.first + a.count):
         for name, clip in (("", "sim_main.mp4"), ("_sub", "sim_sub.mp4")):
             if name and a.no_sub:
                 continue
             url = with_credentials(f"rtsp://{host}/sim{i}{name}", "engine", tok)
-            t = threading.Thread(target=publish, args=(clips / clip, url, stop, (i - 1) * a.stagger), daemon=True)
+            t = threading.Thread(target=publish, args=(clips / clip, url, stop, (i - a.first) * a.stagger), daemon=True)
             t.start()
             threads.append(t)
-    log.info("publishing %d simulated cameras to %s/sim1..sim%d", a.count, base, a.count)
+    log.info("publishing %d simulated cameras to %s/sim%d..sim%d", a.count, base, a.first, a.first + a.count - 1)
     try:
         while True:
             time.sleep(1)

@@ -38,3 +38,4 @@ auto.key
 *.key
 *.crt
 *.tsbuildinfo
+frontend/e2e/.fixtures/
