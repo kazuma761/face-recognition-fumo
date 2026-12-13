@@ -34,6 +34,8 @@ def make_label_cb(redis_client):
 
 def run_recognizer(profile: dict, device: dict, crop_q, status_q, ctrl_q, stop_evt) -> None:
     setup_logging()
+    from .watchdog import watch_parent
+    watch_parent(stop_evt)
     import redis
 
     from app.config import get_config
@@ -86,6 +88,8 @@ def run_recognizer(profile: dict, device: dict, crop_q, status_q, ctrl_q, stop_e
             msg = ctrl_q.get(timeout=2.0)
             if msg.get("type") == "resync":
                 core.resync()
+            elif msg.get("type") == "gallery":
+                core.answer_gallery(msg)
             elif msg.get("type") == "stop":
                 break
         except queue.Empty:

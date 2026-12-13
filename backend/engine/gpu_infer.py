@@ -89,6 +89,8 @@ class FrameRing:
 
 def run_decoder(cam: dict, profile: dict, settings: dict, frame_q, status_q, ctrl_q, stop_evt) -> None:
     setup_logging()
+    from .watchdog import watch_parent
+    watch_parent(stop_evt)
     cv2.setNumThreads(1)
     cid = int(cam["id"])
     max_w = int(profile.get("frame_max_width", 1920))
@@ -359,6 +361,8 @@ class GpuPipeline:
             kind = msg.get("type")
             if kind == "resync":
                 self.core.resync()
+            elif kind == "gallery":
+                self.core.answer_gallery(msg)
             elif kind == "live_crops":
                 cid = int(msg.get("camera_id", -1))
                 _reply(msg["id"], {"crops": self._live_crops(cid)})
@@ -397,6 +401,8 @@ class GpuPipeline:
 
 def run_gpu(profile: dict, dev: dict, frame_q, status_q, ctrl_q, stop_evt) -> None:
     setup_logging()
+    from .watchdog import watch_parent
+    watch_parent(stop_evt)
     try:
         pipe = GpuPipeline(profile, dev, frame_q, status_q, ctrl_q, stop_evt)
     except DeviceError as e:

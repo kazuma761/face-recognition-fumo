@@ -165,6 +165,13 @@ class RecognitionCore:
     def on_settings_changed(self, key: str | None) -> None:  # overridden by profiles
         pass
 
+    def answer_gallery(self, req: dict) -> None:
+        if self.redis is None:
+            return
+        key = f"engine:resp:{req['id']}"
+        self.redis.rpush(key, json.dumps(self.gallery.describe(req.get("employee_id"))))
+        self.redis.expire(key, 30)
+
     def resync(self) -> None:
         with psycopg.connect(self.cfg.psycopg_dsn, autocommit=True) as q:
             self.gallery.resync(q)

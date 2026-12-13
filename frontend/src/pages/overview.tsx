@@ -20,7 +20,7 @@ export function OverviewPage() {
   const cams = useQuery({ queryKey: ["cameras"], queryFn: () => api.get<{ items: Camera[] }>("/api/cameras"), refetchInterval: 10_000 });
   const s = summary.data;
   const online = status && status.online !== false;
-  const total = cams.data?.items.length ?? 0;
+  const total = (cams.data?.items ?? []).filter((c) => c.enabled).length;
   const live = online ? status!.cameras_live : 0;
   const load = online
     ? status!.device === "gpu" && status!.gpu

@@ -159,6 +159,13 @@ class Gallery:
     def contains_template(self, template_id: str) -> bool:
         return template_id in self._rows
 
+    def describe(self, employee_id: str | None = None) -> dict:
+        """What the engine holds now (answers the 'gallery' engine request)."""
+        with self._lock:
+            ids = [t for t, (emp, _) in self._rows.items() if emp == employee_id] if employee_id else []
+            return {"model": self.model_name, "size": len(self._rows), "employee_templates": len(ids),
+                    "template_ids": ids, "version": self.version, "last_change": self.last_change}
+
     def per_employee(self, embs: np.ndarray) -> tuple[np.ndarray, list[str]]:
         """[K,512] -> ([K,E] best score per employee (best template), employee ids)."""
         s = self._snap

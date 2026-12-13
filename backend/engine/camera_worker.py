@@ -358,6 +358,8 @@ class CameraWorker:
 
 def run_camera_worker(cam: dict, profile: dict, settings: dict, crop_q, status_q, ctrl_q, stop_evt) -> None:
     setup_logging()
+    from .watchdog import watch_parent
+    watch_parent(stop_evt)
     cv2.setNumThreads(1)
     try:
         CameraWorker(cam, profile, settings, crop_q, status_q, ctrl_q, stop_evt).run()

@@ -192,6 +192,8 @@ class Supervisor:
                 self._reply(req["id"], {"crops": [], "error": "camera not running"})
         elif kind == "resync" and self.central:
             self.central["ctrl"].put({"type": "resync"})
+        elif kind == "gallery" and self.central:
+            self.central["ctrl"].put(req)
 
     def _reply(self, req_id: str, data: dict) -> None:
         self.redis.rpush(f"engine:resp:{req_id}", json.dumps(data))

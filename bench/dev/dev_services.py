@@ -102,9 +102,19 @@ def postgres() -> None:
 
 def redis() -> None:
     from fakeredis import TcpFakeServer
+    from fakeredis._clients._tcp_server import HAS_FCNTL, TCPFakeRequestHandler
+
+    class Handler(TCPFakeRequestHandler):
+        # fakeredis makes client sockets non-blocking with fcntl, which Windows lacks; its handler then
+        # blocks in readline() and pub/sub messages reach a subscriber only when it sends a command.
+        def setup(self) -> None:
+            super().setup()
+            if not HAS_FCNTL:
+                self.connection.setblocking(False)
 
     port = int(_env().get("REDIS_PORT", "6379"))
     server = TcpFakeServer(("127.0.0.1", port), server_type="redis")
+    server.RequestHandlerClass = Handler
     print(f"REDIS_READY redis://127.0.0.1:{port}/0 (fakeredis)", flush=True)
     server.serve_forever()
 
